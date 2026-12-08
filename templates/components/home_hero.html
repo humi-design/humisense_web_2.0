@@ -7,6 +7,14 @@
    it only when hero-3d.js confirms it can run.
    ========================================================================== #}
 <section class="hero" aria-labelledby="hero-heading">
+    {# The intelligence network: business systems and agents, drawn behind the
+       type. Decorative and pointer-events:none — it never intercepts a click
+       and carries no information that is not in the copy. Hidden below 720px,
+       where the sculpture and the headline already fill the screen. #}
+    <div class="net" data-net aria-hidden="true">
+        <canvas></canvas>
+    </div>
+
     <div class="hero__inner">
         <div class="hero__col">
             <p class="hero__eyebrow">{{ eyebrow | default('AI automation &amp; intelligent systems') }}</p>
