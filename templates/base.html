@@ -102,6 +102,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/environments.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/hero.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/intelligence.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/xp.css') }}">
 
     {% block extra_head %}{% endblock %}
 </head>
@@ -140,6 +141,16 @@
     <script src="{{ url_for('static', filename='js/intelligence.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/hero-system.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/analytics.js') }}" defer></script>
+
+    {# Interactive experience layer. core.js must load before the modules that
+       register with it. #}
+    <script src="{{ url_for('static', filename='js/xp/core.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/xp/mesh.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/xp/showcase.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/xp/products.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/xp/solutions.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/xp/tech.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/xp/standards.js') }}" defer></script>
 
     {# The 3D hero loads only where it is used, and only after the page is
        interactive. Three.js is vendored so a CDN outage cannot break the
