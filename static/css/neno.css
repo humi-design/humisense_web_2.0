@@ -857,6 +857,80 @@
     margin: 0;
 }
 
+/* --- 13c. Index list (hub pages) ------------------------------------------ */
+
+.neno-hub-group + .neno-hub-group {
+    margin-top: var(--sp-12);
+}
+
+.neno-index-list {
+    border-top: 1px solid var(--line);
+}
+
+.neno-index-item {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr) 2rem;
+    gap: var(--sp-4);
+    align-items: start;
+    padding: var(--sp-5) 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+    color: inherit;
+    transition: background var(--dur-fast) var(--ease-out),
+                padding-left var(--dur-fast) var(--ease-out);
+}
+
+.neno-index-item:hover {
+    background: var(--bg-deep);
+    padding-left: var(--sp-4);
+}
+
+.neno-index-item:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+}
+
+.neno-index-item__num {
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    font-weight: 600;
+    color: var(--ink-faint);
+    padding-top: 0.35rem;
+    letter-spacing: 0.04em;
+}
+
+.neno-index-item__title {
+    font-family: var(--font-display);
+    font-size: var(--t-lg);
+    letter-spacing: -0.015em;
+    margin: 0 0 var(--sp-2);
+    transition: color var(--dur-fast) var(--ease-out);
+}
+
+.neno-index-item:hover .neno-index-item__title {
+    color: var(--blue);
+}
+
+.neno-index-item__text {
+    color: var(--ink-mute);
+    line-height: 1.65;
+    margin: 0;
+    max-width: 62ch;
+}
+
+.neno-index-item__go {
+    color: var(--ink-faint);
+    padding-top: 0.5rem;
+    justify-self: end;
+    transition: transform var(--dur-fast) var(--ease-out),
+                color var(--dur-fast) var(--ease-out);
+}
+
+.neno-index-item:hover .neno-index-item__go {
+    transform: translateX(3px);
+    color: var(--blue);
+}
+
 /* --- 14. Responsive ------------------------------------------------------ */
 
 @media (max-width: 900px) {
@@ -876,6 +950,15 @@
 
     .neno-wf {
         grid-template-columns: minmax(0, 1fr);
+    }
+
+    .neno-index-item {
+        grid-template-columns: 2.25rem minmax(0, 1fr);
+        gap: var(--sp-3);
+    }
+
+    .neno-index-item__go {
+        display: none;
     }
 
     /* Flipped rows must keep text first on narrow screens, or the reader
