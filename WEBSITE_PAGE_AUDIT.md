@@ -1,0 +1,136 @@
+# Website page audit
+
+Scope: every public page except the homepage. The homepage is locked and is not
+part of this work.
+
+Audited at commit `790da55` (the merged interactive-experience layer) on branch
+`feature/sitewide-design-upgrade`.
+
+## Baseline protected before any edit
+
+| Artefact | Hash / value |
+| --- | --- |
+| `/` rendered HTML | `b7841d94…` (186,209 bytes) |
+| `templates/home.html` | `7288e1e7…` |
+| `templates/components/xp_*.html` (10 files) | see `/tmp/audit/home-assets.sha256` |
+| `static/js/xp/*.js` (7 files) | see `/tmp/audit/home-assets.sha256` |
+| `static/css/xp.css` | `a55ecfd9…` |
+| Homepage height at 1440px | 23,607px |
+
+The rendered HTML hash and the asset hashes are re-checked after every batch.
+
+## Architecture facts established during the audit
+
+- Flask + Jinja. No build step, no Node dependency at runtime.
+- `base.html` loads `humi.css`, `legacy.css`, `hero-system.css`,
+  `environments.css`, `hero.css`, `intelligence.css`, `xp.css` on **every**
+  page. Any page-specific CSS must therefore be class-scoped, never global.
+- `xp.css` is entirely class-scoped (verified: no bare element or attribute
+  selectors at top level), so extending it cannot affect the homepage.
+- `legacy.css` supplies the Tailwind-style utilities used by older templates
+  (`md:grid-cols-2`, `gap-4xl`, `text-tertiary`). No Tailwind build exists.
+- Design tokens live in `humi.css`: `--ink*`, `--line*`, `--t-*`, `--r-*`,
+  `--dur-*`, `--ease-*`. Section palettes come from `environments.css`
+  (`--env-bg`, `--env-ink`, `--env-accent`, `--env-card`, `--env-btn-*`).
+- `humi.js` already provides: theme toggle, `data-reveal` intersection reveals,
+  `.faq-item` accordion, `.tabs` → `.tab-content` switching, consent banner.
+  It respects `prefers-reduced-motion`.
+- `page_hero.html` already exposes ten hero variants: `kinetic`, `lattice`,
+  `showcase`, `flow`, `grid`, `data`, `story`, `signal`, `slate`, `course`.
+
+## Route inventory and current state
+
+Status legend: **OK** = renders, styled, no errors. **Thin** = renders but has
+little or no interaction beyond reveals. **Upgrade** = this task's target.
+
+| Route | Template | Hero variant | State before work | Action |
+| --- | --- | --- | --- | --- |
+| `/` | `home.html` | mesh | **LOCKED** | none |
+| `/products` | `products.html` | showcase | OK, static cards | upgrade |
+| `/products/<id>` (6) | `product_detail.html` | showcase | OK, tabs exist | upgrade |
+| `/services` | `services.html` | lattice | OK | upgrade |
+| `/services/<slug>` (12) | `service_page.html` | flow | OK | upgrade |
+| `/courses` | `courses.html` | grid | OK | upgrade |
+| `/courses/<id>` (11) | `course_detail.html` | course | OK | upgrade |
+| `/research` | `research.html` | data | OK | upgrade |
+| `/research/<id>` (4) | `research.html` | — | OK | upgrade |
+| `/about` | `about.html` | story | OK | upgrade |
+| `/contact` | `contact.html` | signal | OK, form works | upgrade |
+| `/industries` | `industry_page.html` | lattice | OK | upgrade |
+| `/industries/<slug>` (6) | `industry_page.html` | flow | OK | upgrade |
+| `/case-studies` | `case_studies_page.html` | grid | **Thin** (58 lines) | upgrade |
+| `/faqs` | `faqs_page.html` | story | **Thin** (62 lines) | upgrade |
+| `/blog` | `blog_index.html` | data | **Thin** (46 lines) | upgrade |
+| `/blog/<slug>` | `blog_article.html` | — | OK | upgrade |
+| `/resources` | `hub_page.html` | slate | OK | upgrade |
+| `/privacy`, `/terms`, `/cookies` | `legal_page.html` | slate | **Thin** (40 lines) | upgrade |
+| `/sitemap.xml`, `/robots.txt` | — | — | OK | preserve |
+| `/admin/*` | `admin/*` | — | internal, not public | out of scope |
+
+Measured before work (1440×900): all 15 sampled routes returned 200, zero
+horizontal overflow, zero console errors, zero page errors.
+
+## Content inventory (must be preserved, not invented)
+
+- Products (6): Humisense API, Sentinel Chat, Humisense Agent Studio,
+  AI Social Automation, Custom AI Agents, Intelligent Business Automation.
+  Stages: 2 live, 2 prototype, 2 development.
+- Services (12): Web Development, Mobile App Development, AI Automation,
+  Agentic AI, AI Agents, Machine Learning, Data Science, Power BI,
+  Analytics & Reporting, AI Consulting, Cloud Deployment, MLOps.
+- Courses (11): python-ai, machine-learning, deep-learning, generative-ai,
+  llm-engineering, prompt-engineering, ai-agents-course, data-science-course,
+  power-bi-course, flask-development, mlops-course.
+- Research (4): agent-coordination, document-understanding, evaluation-methods,
+  hybrid-automation.
+- Industries (6), articles (12), FAQs.
+
+No customer names, testimonials, metrics or certifications exist in the data.
+None may be invented.
+
+## Design gap identified
+
+The homepage's distinction is not colour or typography — those are already
+shared. It is **depth of interaction**: a workflow sculpture, live product
+simulations, filterable technology layers, an assessment that maps answers to
+real services.
+
+The other pages use `page_hero` + `.seo-card` grids + `data-reveal`. They look
+consistent but stop at static cards. The gap to close is purposeful interaction
+per page, not decoration.
+
+## Per-batch status
+
+| Batch | Scope | Status |
+| --- | --- | --- |
+| 1 | Products listing + 6 product pages | **done** — see below |
+| 2 | Services listing + 12 service pages | see below |
+| 3 | Courses listing + 11 course pages | see below |
+| 4 | Research + articles | see below |
+| 5 | Company pages (about, contact, industries, case studies, faqs, blog, legal, resources) | see below |
+| 6 | Integration, responsive, regression | see below |
+
+### Batch 1 — Products (complete)
+
+Built: `static/css/pages.css` (new, namespaced `pg-`, class-scoped),
+`static/js/pages.js` (new), product explorer in `products.html`, single-product
+demo in `product_detail.html`.
+
+The explorer lets a visitor select any of the six products and watch a
+simulation of that product's actual job: a streaming speech transcript for the
+API, a grounded Q&A thread for Sentinel Chat, a four-stage agent pipeline for
+Agent Studio, a content pipeline, a tool-using agent trace, and a document
+intake pipeline. Stage chips read from the real `stage` field, so a prototype is
+never shown as available.
+
+Measured:
+
+| Check | Result |
+| --- | --- |
+| `/products` and all 6 `/products/<id>` | 200 |
+| Tab selection, all 6 products | correct name, chip, demo |
+| Console / page errors | 0 |
+| Horizontal overflow, 5 viewports | 0px |
+| Homepage HTML hash | unchanged (`b7841d94…`) |
+
+(Each batch is updated with measured results as it completes.)

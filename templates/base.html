@@ -104,6 +104,15 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/intelligence.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/xp.css') }}">
 
+    {%- if request.endpoint != 'home' %}
+    {# Page experience layer. The homepage is locked and must render exactly as
+       it does today, so nothing is emitted for it: this condition adds no
+       markup, no request and no bytes to the homepage response. The comment
+       sits inside the branch because a Jinja comment still emits its
+       surrounding newlines, which would alter the homepage's bytes. #}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+    {%- endif %}
+
     {% block extra_head %}{% endblock %}
 </head>
 <body>
@@ -156,6 +165,10 @@
        interactive. Three.js is vendored so a CDN outage cannot break the
        first screen. #}
     {% block hero_scripts %}{% endblock %}
+
+    {%- if request.endpoint != 'home' %}
+    <script src="{{ url_for('static', filename='js/pages.js') }}" defer></script>
+    {%- endif %}
 
     {% block extra_scripts %}{% endblock %}
 </body>

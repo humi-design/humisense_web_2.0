@@ -33,6 +33,10 @@
 <!-- Product detail body -->
 <section class="section env env--paper">
     <div class="section-container">
+        <div class="pg-head">
+            <p class="pg-eyebrow">What it is</p>
+            <h2>{{ product.name }} in one paragraph</h2>
+        </div>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4xl items-center">
             <div data-animate>
                 <p class="text-lg text-tertiary">{{ product.description }}</p>
@@ -40,6 +44,32 @@
             <div class="relative" data-animate data-delay="200">
                 {% from 'components/product_plate.html' import product_plate %}
                 {{ product_plate(product) }}
+            </div>
+        </div>
+    </div>
+</section>
+
+{# Live behaviour demo. One product, so the explorer renders its single tab
+   selected and the controller runs that product's simulation. #}
+<section class="section env env--cream" id="product-demo" aria-labelledby="demo-heading">
+    <div class="section-container">
+        <div class="pg-head">
+            <p class="pg-eyebrow">See it working</p>
+            <h2 id="demo-heading">The task {{ product.name }} performs</h2>
+            <p>A simulation of the core job, so you can see the shape of the
+               interaction before any integration work begins. It is a
+               demonstration of behaviour, not a recording of a live system.</p>
+        </div>
+
+        <div class="pg-prod-layout" data-pg-explorer style="grid-template-columns:minmax(0,1fr);">
+            <div class="pg-panel pg-prod-stage" id="pg-stage" role="tabpanel" aria-live="polite"
+                 data-pg-stage></div>
+
+            <div hidden>
+                <button type="button" data-pg-prod="{{ product.id }}" aria-selected="true"></button>
+                <span data-pg-data="{{ product.id }}"
+                      data-name="{{ product.name }}"
+                      data-stage="{{ product.stage }}"></span>
             </div>
         </div>
     </div>

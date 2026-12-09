@@ -1,0 +1,479 @@
+/* =========================================================================
+   Page experience layer.
+
+   Loaded by every page EXCEPT the homepage, which is locked. Everything here
+   is namespaced `pg-` and every selector is class-scoped, so this file cannot
+   reach the homepage even if it were loaded there by mistake.
+
+   Colours resolve through --env-* first and fall back to global tokens, so the
+   same markup works on paper, cream, deepblue and charcoal sections in both
+   light and dark themes without a second theme system.
+   ========================================================================= */
+
+/* --- Shared primitives --------------------------------------------------- */
+
+.pg-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 var(--sp-3);
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--env-accent, var(--c-orange-deep));
+}
+
+.pg-eyebrow::before {
+    content: "";
+    width: 1.75rem;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.55;
+}
+
+.pg-lede {
+    max-width: 62ch;
+    margin: 0;
+    font-size: var(--t-lg);
+    line-height: 1.6;
+    color: var(--env-ink-mute, var(--ink-mute));
+}
+
+.pg-head {
+    max-width: 68ch;
+    margin-bottom: var(--sp-6);
+}
+
+.pg-head h2 {
+    margin: 0 0 var(--sp-3);
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 1.1rem + 1.6vw, 2.4rem);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: var(--env-ink, var(--ink));
+    text-wrap: balance;
+}
+
+.pg-head p {
+    margin: 0;
+    font-size: var(--t-base);
+    line-height: 1.65;
+    color: var(--env-ink-mute, var(--ink-mute));
+    max-width: 60ch;
+}
+
+/* --- Button -------------------------------------------------------------- */
+
+.pg-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.55rem 0.95rem;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--env-line, var(--line-strong));
+    background: transparent;
+    color: var(--env-ink, var(--ink));
+    font-family: var(--font-sans);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out),
+                border-color var(--dur-fast) var(--ease-out),
+                color var(--dur-fast) var(--ease-out),
+                transform var(--dur-fast) var(--ease-out);
+}
+
+.pg-btn:hover { border-color: var(--env-ink, var(--ink)); }
+.pg-btn:active { transform: translateY(1px); }
+
+.pg-btn[aria-pressed="true"],
+.pg-btn.is-active {
+    background: #e8b23a;
+    border-color: #e8b23a;
+    color: #16130a;
+}
+
+.pg-btn:focus-visible {
+    outline: 2px solid var(--env-accent, var(--c-elec-blue));
+    outline-offset: 2px;
+}
+
+/* --- Chip ---------------------------------------------------------------- */
+
+.pg-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--env-line, var(--line));
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--env-ink-mute, var(--ink-mute));
+    white-space: nowrap;
+}
+
+.pg-chip--live {
+    border-color: color-mix(in srgb, var(--pg-success, #1f6b43) 45%, transparent);
+    color: var(--pg-success-ink, #1f6b43);
+}
+
+.pg-chip--proto {
+    border-color: color-mix(in srgb, var(--c-orange-deep) 45%, transparent);
+    color: var(--c-orange-deep);
+}
+
+/* Green reads on light sections; near-black panels need a lighter value.
+   `.dark` sits on <html> so it covers every section in dark mode. */
+.env--deepblue, .env--charcoal, .env--black, .env--purple,
+.env--blue, .env--magenta, .env--raspberry, .env--violet,
+.dark {
+    --pg-success-ink: #7fd3a4;
+}
+
+/* --- Panel --------------------------------------------------------------- */
+
+.pg-panel {
+    position: relative;
+    padding: clamp(1rem, 2vw, 1.5rem);
+    border-radius: var(--r-lg);
+    border: 1px solid var(--env-line, var(--line));
+    background: var(--env-card, #fffdf7);
+    overflow: hidden;
+}
+
+/* --- Product explorer (Batch 1) ------------------------------------------ */
+
+.pg-prod-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(1rem, 2.5vw, 2rem);
+    align-items: start;
+    margin-top: var(--sp-6);
+}
+
+.pg-prod-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pg-prod-btn {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.7rem;
+    width: 100%;
+    padding: 0.7rem 0.8rem;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--env-line, var(--line));
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out),
+                border-color var(--dur-fast) var(--ease-out);
+}
+
+.pg-prod-btn:hover { background: color-mix(in srgb, var(--env-ink, #171714) 4%, transparent); }
+
+.pg-prod-btn[aria-selected="true"] {
+    border-color: var(--env-ink, var(--ink));
+    background: color-mix(in srgb, var(--env-ink, #171714) 6%, transparent);
+}
+
+.pg-prod-btn:focus-visible {
+    outline: 2px solid var(--env-accent, var(--c-elec-blue));
+    outline-offset: 2px;
+}
+
+.pg-prod-btn__name {
+    font-weight: 600;
+    font-size: var(--t-sm);
+    color: var(--env-ink, var(--ink));
+}
+
+.pg-prod-btn__meta {
+    display: block;
+    font-size: var(--t-xs);
+    color: var(--env-ink-mute, var(--ink-mute));
+}
+
+.pg-prod-stage {
+    min-height: 22rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.pg-prod-stage__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--env-line, var(--line));
+}
+
+.pg-prod-stage__name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--t-xl);
+    letter-spacing: -0.02em;
+    color: var(--env-ink, var(--ink));
+}
+
+.pg-prod-stage__tag {
+    margin: 0;
+    font-size: var(--t-sm);
+    color: var(--env-ink-mute, var(--ink-mute));
+}
+
+/* --- Interactive demo surface -------------------------------------------- */
+
+.pg-demo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 0.85rem;
+    border-radius: var(--r-md);
+    border: 1px solid var(--env-line, var(--line));
+    background: color-mix(in srgb, var(--env-ink, #171714) 3%, transparent);
+}
+
+.pg-demo__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid var(--env-line, var(--line));
+}
+
+.pg-demo__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--env-line, var(--line-strong));
+}
+
+.pg-demo__label {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--env-ink-mute, var(--ink-mute));
+}
+
+.pg-demo__screen {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-height: 9rem;
+}
+
+/* Transcript / log lines */
+.pg-log {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    line-height: 1.5;
+}
+
+.pg-log li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.5rem;
+    color: var(--env-ink-mute, var(--ink-mute));
+    opacity: 0;
+    animation: pg-log-in 260ms var(--ease-out) forwards;
+}
+
+.pg-log li b {
+    color: var(--env-ink, var(--ink));
+    font-weight: 600;
+}
+
+.pg-log__tag {
+    color: var(--env-accent, var(--c-orange-deep));
+    font-weight: 600;
+}
+
+@keyframes pg-log-in {
+    from { opacity: 0; transform: translateY(3px); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* Waveform for the voice product */
+.pg-wave {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    height: 3rem;
+    padding: 0 0.2rem;
+}
+
+.pg-wave span {
+    flex: 1;
+    min-width: 2px;
+    border-radius: 2px;
+    background: var(--env-accent, var(--c-orange-deep));
+    opacity: 0.7;
+    height: 20%;
+    transition: height 140ms var(--ease-out);
+}
+
+/* Message thread for chat products */
+.pg-thread {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.pg-msg {
+    max-width: 85%;
+    padding: 0.5rem 0.65rem;
+    border-radius: var(--r-sm);
+    font-size: 0.78rem;
+    line-height: 1.5;
+    animation: pg-log-in 240ms var(--ease-out) forwards;
+}
+
+.pg-msg--user {
+    align-self: flex-end;
+    background: #e8b23a;
+    color: #16130a;
+}
+
+.pg-msg--bot {
+    align-self: flex-start;
+    border: 1px solid var(--env-line, var(--line));
+    background: var(--env-card, #fffdf7);
+    color: var(--env-ink, var(--ink));
+}
+
+.pg-msg--typing { opacity: 0.6; }
+
+/* Pipeline rows for automation products */
+.pg-pipe {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.pg-pipe__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.45rem 0.55rem;
+    border-radius: var(--r-2xs);
+    border: 1px solid var(--env-line, var(--line));
+    font-size: 0.75rem;
+    transition: border-color var(--dur-fast) var(--ease-out),
+                background-color var(--dur-fast) var(--ease-out);
+}
+
+.pg-pipe__row.is-running {
+    border-color: #e8b23a;
+    background: color-mix(in srgb, #e8b23a 12%, transparent);
+}
+
+.pg-pipe__row.is-done { border-color: color-mix(in srgb, var(--pg-success-ink, #1f6b43) 40%, transparent); }
+
+.pg-pipe__name { color: var(--env-ink, var(--ink)); font-weight: 500; }
+
+.pg-pipe__state {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--env-ink-mute, var(--ink-mute));
+}
+
+.pg-pipe__row.is-done .pg-pipe__state { color: var(--pg-success-ink, #1f6b43); }
+.pg-pipe__row.is-running .pg-pipe__state { color: var(--c-orange-deep); }
+
+/* --- Feature / spec grid ------------------------------------------------- */
+
+.pg-spec {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pg-spec li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.55rem 0.65rem;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--env-line, var(--line));
+    font-size: var(--t-sm);
+    line-height: 1.5;
+    color: var(--env-ink-mute, var(--ink-mute));
+}
+
+.pg-spec svg {
+    flex-shrink: 0;
+    margin-top: 0.18rem;
+    color: var(--env-accent, var(--c-orange-deep));
+}
+
+/* --- Controls row -------------------------------------------------------- */
+
+.pg-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.pg-controls__note {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--env-ink-mute, var(--ink-mute));
+}
+
+/* --- Reduced motion ------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+    .pg-log li,
+    .pg-msg {
+        animation: none;
+        opacity: 1;
+        transform: none;
+    }
+    .pg-wave span { transition: none; }
+    .pg-btn:active { transform: none; }
+}
+
+/* --- Responsive ---------------------------------------------------------- */
+
+@media (max-width: 900px) {
+    .pg-prod-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .pg-prod-stage { min-height: 0; }
+}
