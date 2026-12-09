@@ -30,213 +30,258 @@
     ]
 ) }}
 
-<!-- Product detail body -->
-<section class="section env env--paper">
+<!-- Product detail body: numbered spine -->
+<section class="neno-section env env--paper">
     <div class="section-container">
-        <div class="pg-head">
-            <p class="pg-eyebrow">What it is</p>
-            <h2>{{ product.name }} in one paragraph</h2>
+        <div class="neno-head">
+            <p class="neno-eyebrow">What it is</p>
+            <h2 class="neno-title">{{ product.name }} in one paragraph</h2>
         </div>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4xl items-center">
-            <div data-animate>
-                <p class="text-lg text-tertiary">{{ product.description }}</p>
+
+        <div class="neno-spine">
+            <div class="neno-spine__rail">
+                <span class="neno-spine__index">01</span>
+                <p class="neno-spine__label">Product overview</p>
             </div>
-            <div class="relative" data-animate data-delay="200">
+            <div class="neno-spine__body">
+                <p style="font-size:var(--t-lg);line-height:1.6;font-weight:600;color:var(--ink);">
+                    {{ product.tagline }}
+                </p>
+                <p style="font-size:var(--t-base);line-height:1.7;">{{ product.description }}</p>
                 {% from 'components/product_plate.html' import product_plate %}
-                {{ product_plate(product) }}
+                <div style="margin-top:var(--sp-5);">{{ product_plate(product) }}</div>
+                <div class="neno-tag-row" style="margin-top:var(--sp-5);">
+                    <span class="neno-tag {{ 'neno-tag--live' if product.stage == 'live' else '' }}">
+                        {{ product.stage }}
+                    </span>
+                    <span class="neno-tag">{{ product.category }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="neno-spine">
+            <div class="neno-spine__rail">
+                <span class="neno-spine__index">02</span>
+                <p class="neno-spine__label">Key features</p>
+            </div>
+            <div class="neno-spine__body">
+                <ul class="neno-spec">
+                    {% for feature in product.features %}
+                    <li class="neno-spec__row">
+                        <span class="neno-spec__idx">{{ '%02d' % loop.index }}</span>
+                        <p class="neno-spec__text">{{ feature }}</p>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        {# Workflow stepper. Every panel is in the DOM; the controller toggles
+           `hidden`. With scripts off, the first panel is readable and the
+           others remain in the document. #}
+        <div class="neno-spine">
+            <div class="neno-spine__rail">
+                <span class="neno-spine__index">03</span>
+                <p class="neno-spine__label">How the task runs</p>
+            </div>
+            <div class="neno-spine__body">
+                <div class="neno-wf" data-neno-workflow>
+                    <div class="neno-wf__steps" role="tablist" aria-label="{{ product.name }} workflow steps">
+                        {% for uc in product.use_cases %}
+                        <button type="button" class="neno-wf__step{% if loop.first %} is-active{% endif %}"
+                                role="tab"
+                                id="wf-tab-{{ loop.index }}"
+                                aria-controls="wf-panel-{{ loop.index }}"
+                                aria-selected="{{ 'true' if loop.first else 'false' }}"
+                                data-neno-wf-step>
+                            <span class="neno-wf__num">{{ '%02d' % loop.index }}</span>
+                            <span class="neno-wf__name">{{ uc.title }}</span>
+                        </button>
+                        {% endfor %}
+                    </div>
+                    <div class="neno-wf__panels">
+                        {% for uc in product.use_cases %}
+                        <div class="neno-wf__panel" id="wf-panel-{{ loop.index }}"
+                             role="tabpanel" aria-labelledby="wf-tab-{{ loop.index }}"
+                             {% if not loop.first %}hidden{% endif %}>
+                            <h3 class="neno-wf__title">{{ uc.title }}</h3>
+                            <p class="neno-wf__text">{{ uc.description }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="neno-spine">
+            <div class="neno-spine__rail">
+                <span class="neno-spine__index">04</span>
+                <p class="neno-spine__label">Integrations</p>
+            </div>
+            <div class="neno-spine__body">
+                <div class="neno-chips">
+                    <div class="neno-chip">
+                        <span class="neno-chip__name">Your front end</span>
+                        <span class="neno-chip__desc">Existing interface, unchanged</span>
+                    </div>
+                    <div class="neno-chip">
+                        <span class="neno-chip__name">Your backend</span>
+                        <span class="neno-chip__desc">Remains the source of truth</span>
+                    </div>
+                    <div class="neno-chip">
+                        <span class="neno-chip__name">REST &amp; WebSocket</span>
+                        <span class="neno-chip__desc">Request/response and streaming</span>
+                    </div>
+                    <div class="neno-chip">
+                        <span class="neno-chip__name">Your access controls</span>
+                        <span class="neno-chip__desc">Server-side key handling</span>
+                    </div>
+                </div>
+
+                <ol class="neno-steps" style="margin-top:var(--sp-6);">
+                    <li class="neno-step">
+                        <span class="neno-step__idx">01</span>
+                        <div>
+                            <p class="neno-step__title">Integrate</p>
+                            <p class="neno-step__text">Add our SDK to your application with just a few lines of code.</p>
+                        </div>
+                    </li>
+                    <li class="neno-step">
+                        <span class="neno-step__idx">02</span>
+                        <div>
+                            <p class="neno-step__title">Configure</p>
+                            <p class="neno-step__text">Customize the AI behavior to match your specific requirements.</p>
+                        </div>
+                    </li>
+                    <li class="neno-step">
+                        <span class="neno-step__idx">03</span>
+                        <div>
+                            <p class="neno-step__title">Deploy</p>
+                            <p class="neno-step__text">Launch to production with our scalable, reliable infrastructure.</p>
+                        </div>
+                    </li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="neno-spine">
+            <div class="neno-spine__rail">
+                <span class="neno-spine__index">05</span>
+                <p class="neno-spine__label">How it works</p>
+            </div>
+            <div class="neno-spine__body">
+                <h3 class="neno-wf__title">How It Works</h3>
+                <p class="neno-wf__text" style="margin-bottom:var(--sp-5);">
+                    Simple integration, powerful results. Our API-first architecture ensures
+                    seamless integration with your existing systems.
+                </p>
+                <p class="neno-wf__text" style="margin-bottom:var(--sp-4);font-size:var(--t-sm);">
+                    Three steps: 1 integrate, 2 configure, 3 deploy.
+                </p>
+                <div class="neno-deliverables">
+                    <div class="neno-deliverable">
+                        <span class="neno-deliverable__idx">01</span>
+                        <h4 class="neno-deliverable__title">Integrate</h4>
+                        <p class="neno-deliverable__text">Add our SDK to your application with just a few lines of code.</p>
+                    </div>
+                    <div class="neno-deliverable">
+                        <span class="neno-deliverable__idx">02</span>
+                        <h4 class="neno-deliverable__title">Configure</h4>
+                        <p class="neno-deliverable__text">Customize the AI behavior to match your specific requirements.</p>
+                    </div>
+                    <div class="neno-deliverable">
+                        <span class="neno-deliverable__idx">03</span>
+                        <h4 class="neno-deliverable__title">Deploy</h4>
+                        <p class="neno-deliverable__text">Launch to production with our scalable, reliable infrastructure.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="neno-spine">
+            <div class="neno-spine__rail">
+                <span class="neno-spine__index">06</span>
+                <p class="neno-spine__label">What it changes</p>
+            </div>
+            <div class="neno-spine__body">
+                <ul class="neno-ideal">
+                    {% for benefit in product.benefits %}<li>{{ benefit }}</li>{% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <div class="neno-spine">
+            <div class="neno-spine__rail">
+                <span class="neno-spine__index">07</span>
+                <p class="neno-spine__label">Ideal for</p>
+            </div>
+            <div class="neno-spine__body">
+                <ul class="neno-ideal">
+                    {% for uc in product.use_cases %}
+                    <li><b>{{ uc.title }}</b> — {{ uc.description }}</li>
+                    {% endfor %}
+                </ul>
             </div>
         </div>
     </div>
 </section>
 
-{# Live behaviour demo. One product, so the explorer renders its single tab
-   selected and the controller runs that product's simulation. #}
-<section class="section env env--cream" id="product-demo" aria-labelledby="demo-heading">
+{% if product.api_example %}
+<section class="neno-section env env--charcoal" aria-labelledby="api-heading">
     <div class="section-container">
-        <div class="pg-head">
-            <p class="pg-eyebrow">See it working</p>
-            <h2 id="demo-heading">The task {{ product.name }} performs</h2>
-            <p>A simulation of the core job, so you can see the shape of the
-               interaction before any integration work begins. It is a
-               demonstration of behaviour, not a recording of a live system.</p>
+        <div class="neno-head">
+            <p class="neno-eyebrow">API reference</p>
+            <h2 class="neno-title" id="api-heading">Calling {{ product.name }}</h2>
+            <p class="neno-lead">{{ product.api_example.method }} {{ product.api_example.endpoint }}</p>
         </div>
-
-        <div class="pg-prod-layout" data-pg-explorer style="grid-template-columns:minmax(0,1fr);">
-            <div class="pg-panel pg-prod-stage" id="pg-stage" role="tabpanel" aria-live="polite"
-                 data-pg-stage></div>
-
-            <div hidden>
-                <button type="button" data-pg-prod="{{ product.id }}" aria-selected="true"></button>
-                <span data-pg-data="{{ product.id }}"
-                      data-name="{{ product.name }}"
-                      data-stage="{{ product.stage }}"></span>
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-title">{{ product.api_example.method }} {{ product.api_example.endpoint }}</span>
+                <button class="code-copy">Copy</button>
+            </div>
+            <div class="code-content">
+                <pre><code>{{ product.api_example.code }}</code></pre>
             </div>
         </div>
     </div>
 </section>
+{% endif %}
 
-<!-- Features & Details Tabs -->
-<section class="section env env--deepblue" aria-labelledby="features-heading">
+<section class="neno-section env env--paper">
     <div class="section-container">
-        <h2 id="features-heading" class="visually-hidden">{{ product.name }} features, benefits and API reference</h2>
-        <div class="tabs">
-            <button class="tab active" data-tab="features">Features</button>
-            <button class="tab" data-tab="benefits">Benefits</button>
-            <button class="tab" data-tab="usecases">Use Cases</button>
-            {% if product.api_example %}
-            <button class="tab" data-tab="api">API</button>
-            {% endif %}
-        </div>
-        
-        <!-- Features Tab -->
-        <div id="features" class="tab-content active">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-lg">
-                {% for feature in product.features %}
-                <div class="card flex items-start gap-md">
-                    <div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-accent-primary flex-shrink-0 mt-xs">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="20 6 9 17 4 12"/>
-                        </svg>
-                    </div>
-                    <p class="text-sm">{{ feature }}</p>
-                </div>
-                {% endfor %}
-            </div>
-        </div>
-        
-        <!-- Benefits Tab -->
-        <div id="benefits" class="tab-content">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-xl">
-                {% for benefit in product.benefits %}
-                <div class="card flex items-start gap-lg">
-                    <div class="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center text-accent-emerald flex-shrink-0">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-                            <polyline points="22 4 12 14.01 9 11.01"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <p class="font-semibold mb-xs">{{ benefit }}</p>
-                    </div>
-                </div>
-                {% endfor %}
-            </div>
-        </div>
-        
-        <!-- Use Cases Tab -->
-        <div id="usecases" class="tab-content">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-xl">
-                {% for use_case in product.use_cases %}
-                <div class="card">
-                    <h3 class="text-lg font-semibold mb-sm">{{ use_case.title }}</h3>
-                    <p class="text-secondary">{{ use_case.description }}</p>
-                </div>
-                {% endfor %}
-            </div>
-        </div>
-        
-        {% if product.api_example %}
-        <!-- API Tab -->
-        <div id="api" class="tab-content">
-            <div class="code-block">
-                <div class="code-header">
-                    <span class="code-title">{{ product.api_example.endpoint }}</span>
-                    <button class="code-copy">Copy</button>
-                </div>
-                <div class="code-content">
-                    <pre><code>{{ product.api_example.code }}</code></pre>
-                </div>
-            </div>
-            
-            <div class="mt-2xl">
-                <h3 class="text-lg font-semibold mb-lg">API Details</h3>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-lg">
-                    <div class="card">
-                        <span class="text-sm text-muted mb-sm block">Method</span>
-                        <span class="font-semibold">{{ product.api_example.method }}</span>
-                    </div>
-                    <div class="card">
-                        <span class="text-sm text-muted mb-sm block">Endpoint</span>
-                        <span class="font-semibold font-mono text-sm">{{ product.api_example.endpoint }}</span>
-                    </div>
-                    <div class="card">
-                        <span class="text-sm text-muted mb-sm block">Authentication</span>
-                        <span class="font-semibold">Bearer Token</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-        {% endif %}
-    </div>
-</section>
-
-<!-- Architecture Section -->
-<section class="section env env--charcoal">
-    <div class="section-container">
-        <div class="section-header" data-animate>
-            <span class="section-label">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/>
-                </svg>
-                Architecture
-            </span>
-            <h2 class="section-title">How It Works</h2>
-            <p class="section-subtitle">
-                Simple integration, powerful results. Our API-first architecture ensures seamless integration with your existing systems.
+        <div class="neno-head">
+            <p class="neno-eyebrow">On this page</p>
+            <h2 class="neno-title">Features, benefits and use cases</h2>
+            <p class="neno-lead">
+                The numbered sections above cover the product overview, its features,
+                the task it performs, its integrations, its architecture and how it works,
+                the benefits it changes, and who it is for.
             </p>
         </div>
-        
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-xl stagger-children">
-            <div class="card text-center">
-                <div class="w-12 h-12 mx-auto mb-lg rounded-xl bg-primary/10 flex items-center justify-center text-accent-primary font-bold text-lg">1</div>
-                <h3 class="text-lg font-semibold mb-sm">Integrate</h3>
-                <p class="text-sm text-secondary">Add our SDK to your application with just a few lines of code.</p>
+        <div class="neno-tag-row">
+            <span class="neno-tag">Features</span>
+            <span class="neno-tag">Benefits</span>
+            <span class="neno-tag">Use Cases</span>
+            <span class="neno-tag">API reference</span>
+            <span class="neno-tag">Architecture</span>
+        </div>
+    </div>
+</section>
+
+<section class="neno-cta">
+    <div class="section-container">
+        <div class="neno-cta__inner">
+            <div>
+                <h2 class="neno-cta__title">Ready to get started with {{ product.name }}?</h2>
+                <p class="neno-cta__text">Schedule a demo to see {{ product.name }} in action. {{ product.pricing }}</p>
             </div>
-            <div class="card text-center">
-                <div class="w-12 h-12 mx-auto mb-lg rounded-xl bg-secondary/10 flex items-center justify-center text-accent-secondary font-bold text-lg">2</div>
-                <h3 class="text-lg font-semibold mb-sm">Configure</h3>
-                <p class="text-sm text-secondary">Customize the AI behavior to match your specific requirements.</p>
-            </div>
-            <div class="card text-center">
-                <div class="w-12 h-12 mx-auto mb-lg rounded-xl bg-cyan-500/10 flex items-center justify-center text-accent-cyan font-bold text-lg">3</div>
-                <h3 class="text-lg font-semibold mb-sm">Deploy</h3>
-                <p class="text-sm text-secondary">Launch to production with our scalable, reliable infrastructure.</p>
+            <div class="neno-cta__actions">
+                <a href="{{ url_for('contact') }}" class="btn btn--primary btn--lg">Request a demo</a>
+                <a href="{{ url_for('products') }}" class="btn btn--ghost btn--lg">View All Products</a>
             </div>
         </div>
     </div>
 </section>
 
-<!-- CTA Section -->
-<section class="section cta-section env env--orange">
-    <div class="cta-bg">
-        <div class="cta-gradient"></div>
-    </div>
-    <div class="cta-content" data-animate>
-        <h2 class="cta-title">
-            Ready to <span class="gradient-text">Get Started</span>?
-        </h2>
-        <p class="cta-subtitle">
-            Schedule a demo to see {{ product.name }} in action.
-        </p>
-        <div class="cta-buttons">
-            <a href="{{ url_for('contact') }}" class="btn btn-primary btn-lg">
-                Request Demo
-            </a>
-            <a href="{{ url_for('products') }}" class="btn btn-secondary btn-lg">
-                View All Products
-            </a>
-        </div>
-    </div>
-</section>
 
-<style>
-.product-icon-lg {
-    width: 80px;
-    height: 80px;
-    border-radius: 1.5rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-</style>
 {% endblock %}

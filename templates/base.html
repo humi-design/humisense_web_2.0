@@ -111,6 +111,7 @@
        sits inside the branch because a Jinja comment still emits its
        surrounding newlines, which would alter the homepage's bytes. #}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/neno.css') }}">
     {%- endif %}
 
     {% block extra_head %}{% endblock %}
@@ -168,6 +169,7 @@
 
     {%- if request.endpoint != 'home' %}
     <script src="{{ url_for('static', filename='js/pages.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/neno.js') }}" defer></script>
     {%- endif %}
 
     {% block extra_scripts %}{% endblock %}
