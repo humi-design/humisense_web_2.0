@@ -228,4 +228,33 @@ Measured:
 | Horizontal overflow, 5 viewports | 0px |
 | Homepage HTML hash | unchanged |
 
+### Batch 6 — Final regression and verification (complete)
+
+Fixed one real accessibility defect: the course enrolment form had six labels
+with no `for` attribute and inputs with no `id`, so a screen reader announced
+those fields as unlabelled. Labels and inputs are now bound, and the name, email,
+phone and company fields carry `autocomplete` hints.
+
+Measured across the whole site:
+
+| Check | Result |
+| --- | --- |
+| Public routes swept | 48 — all 200, one H1, title set, no noindex |
+| Sitemap URLs reachable | 60 of 60 return 200 and are indexable |
+| Broken internal links | 0 of 59 discovered |
+| Duplicate titles / descriptions / canonicals | none |
+| JSON-LD parse errors | 0; `@id` scheme consistent |
+| FAQ schema questions visible in page | 18/18, 5/5, 4/4 |
+| Unnamed form controls (13 pages) | 0 |
+| Images missing `alt` | 0 of 14 |
+| GTM installs per page | 1, plus noscript |
+| No-JS crawlable words | 534–3,045 per page, JSON-LD present |
+| LCP (desktop, local) | 144–288 ms |
+| CLS | 0.005–0.055 |
+| TTFB | 6–9 ms |
+| Horizontal overflow, 5 viewports | 0px on every page |
+| Reduced-motion running animations | 0 |
+| Homepage HTML hash | unchanged |
+| Homepage pixels vs `origin/main` | 0.0255% differ (below the 0.06% run-to-run noise) |
+
 (Each batch is updated with measured results as it completes.)
