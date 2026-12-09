@@ -98,30 +98,72 @@
             </p>
         </div>
 
-        <div class="space-y-lg stagger-children">
+        {# Filter by research area. The areas are the ones the team actually
+           works in, so filtering answers "what have you looked at in this
+           space" rather than inventing categories. #}
+        {% set area_slugs = {
+            'Agentic systems': 'agentic',
+            'Task decomposition': 'decomp',
+            'Document understanding': 'docs',
+            'Evaluation': 'eval',
+            'Applied architecture': 'arch',
+            'Operational data': 'opsdata',
+            'Reliability': 'reliability'
+        } %}
+        <div data-pg-caps data-pg-accordion>
+            <div class="pg-filter-bar" role="group" aria-label="Filter research by area">
+                <button type="button" class="pg-btn is-active" data-pg-filter="all" aria-pressed="true">All areas</button>
+                {# Only offer areas that have a note behind them. A filter that
+                   returns nothing is worse than no filter. #}
+                {% set areas_with_notes = research | map(attribute='research_area') | list %}
+                {% for area in research_areas %}
+                {% if area.name in areas_with_notes %}
+                <button type="button" class="pg-btn"
+                        data-pg-filter="{{ area_slugs.get(area.name, area.id) }}"
+                        aria-pressed="false">{{ area.name }}</button>
+                {% endif %}
+                {% endfor %}
+                <span class="pg-filter-count" data-pg-count aria-live="polite"></span>
+            </div>
+
+        <ul class="pg-accordion">
             {% for paper in research %}
-            <div class="card">
-                <div class="flex flex-wrap items-start justify-between gap-lg">
-                    <div class="flex-1">
-                        <span class="text-xs font-semibold text-accent-primary uppercase tracking-wide">
+            <li class="pg-acc-item" data-pg-acc data-pg-tags="{{ area_slugs.get(paper.research_area, 'other') }}"
+                data-open="{{ 'true' if loop.first else 'false' }}">
+                <button type="button" class="pg-acc-btn" data-pg-acc-btn
+                        aria-expanded="{{ 'true' if loop.first else 'false' }}">
+                    <span class="pg-acc-num">{{ '%02d' % loop.index }}</span>
+                    <span>
+                        <span class="pg-acc-title">{{ paper.title }}</span>
+                        <span class="pg-prod-btn__meta" style="display:block;">
                             {{ paper.research_area }}{% if paper.status %} · {{ paper.status }}{% endif %}
+                            {% if paper.year %} · {{ paper.year }}{% endif %}
                         </span>
-                        <h3 class="text-xl font-semibold mt-sm mb-sm">{{ paper.title }}</h3>
-                        <p class="text-secondary mb-lg">{{ paper.abstract }}</p>
-                        <div class="flex flex-wrap gap-sm">
-                            {% for kw in paper.keywords %}
-                            <span class="text-xs px-2.5 py-1 rounded-lg bg-tertiary">{{ kw }}</span>
-                            {% endfor %}
-                        </div>
+                    </span>
+                    <svg class="pg-acc-chev" xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                         viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 18l6-6-6-6"/>
+                    </svg>
+                </button>
+                <div class="pg-acc-panel" data-pg-acc-panel {% if not loop.first %}hidden{% endif %}>
+                    <p style="margin:0 0 0.6rem;font-size:var(--t-sm);line-height:1.65;color:var(--env-ink-mute,var(--ink-mute));">
+                        {{ paper.abstract }}
+                    </p>
+                    <div class="pg-course-meta">
+                        {% for kw in paper.keywords %}
+                        <span class="pg-chip">{{ kw }}</span>
+                        {% endfor %}
                     </div>
                     {% if paper.pdf_url %}
-                    <a href="{{ paper.pdf_url }}" class="btn btn-secondary" rel="noopener">Read the note</a>
+                    <a href="{{ paper.pdf_url }}" class="pg-btn" rel="noopener">Read the note</a>
                     {% else %}
-                    <span class="text-xs uppercase tracking-wide text-secondary">Note in progress</span>
+                    <span class="pg-chip">Note in progress</span>
                     {% endif %}
                 </div>
-            </div>
+            </li>
             {% endfor %}
+        </ul>
         </div>
     </div>
 </section>

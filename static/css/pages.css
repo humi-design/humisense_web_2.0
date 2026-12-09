@@ -791,6 +791,72 @@
     .pg-meter__fill { transition: none; }
 }
 
+/* --- Table of contents (Batch 4) ----------------------------------------- */
+
+.pg-toc {
+    margin: 0 0 1.75rem;
+    padding: 0.9rem 1rem;
+    border-radius: var(--r-md);
+    border: 1px solid var(--env-line, var(--line));
+    background: var(--env-card, #fffdf7);
+}
+
+.pg-toc__title {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--env-ink-mute, var(--ink-mute));
+}
+
+.pg-toc__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: pg-toc;
+}
+
+.pg-toc__list li { counter-increment: pg-toc; }
+
+.pg-toc__list a {
+    display: grid;
+    grid-template-columns: 1.4rem minmax(0, 1fr);
+    gap: 0.4rem;
+    padding: 0.22rem 0;
+    font-size: var(--t-sm);
+    line-height: 1.45;
+    color: var(--env-ink-mute, var(--ink-mute));
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: color var(--dur-fast) var(--ease-out);
+}
+
+.pg-toc__list a::before {
+    content: counter(pg-toc, decimal-leading-zero);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    color: var(--env-line, var(--line-strong));
+    padding-top: 0.18rem;
+}
+
+.pg-toc__list a:hover { color: var(--env-ink, var(--ink)); }
+
+.pg-toc__list a.is-current {
+    color: var(--env-ink, var(--ink));
+    font-weight: 600;
+}
+
+.pg-toc__list a.is-current::before { color: var(--env-accent, var(--c-orange-deep)); }
+
+.pg-toc__list a:focus-visible {
+    outline: 2px solid var(--env-accent, var(--c-elec-blue));
+    outline-offset: 2px;
+}
+
 /* --- Responsive ---------------------------------------------------------- */
 
 @media (max-width: 620px) {
@@ -798,4 +864,5 @@
     .pg-step { flex-direction: row; align-items: center; gap: 0.6rem; }
     .pg-acc-panel { padding-left: 0.9rem; }
     .pg-acc-btn { gap: 0.5rem; padding: 0.7rem; }
+    .pg-toc { padding: 0.75rem 0.85rem; }
 }

@@ -474,6 +474,53 @@
         refresh();
     }
 
+    /* ---------------------------------------------------------------------
+       Article contents (Batch 4)
+
+       Marks the section the reader is currently in. Uses one observer over the
+       headings rather than a scroll handler, so there is no work on every
+       scroll frame.
+       --------------------------------------------------------------------- */
+
+    function initToc(root) {
+        var links = root.querySelectorAll('[data-pg-toc-link]');
+        if (!links.length || !('IntersectionObserver' in window)) { return; }
+
+        var byIndex = {};
+        Array.prototype.forEach.call(links, function (a) {
+            byIndex[a.getAttribute('data-pg-toc-link')] = a;
+        });
+
+        var headings = [];
+        Object.keys(byIndex).forEach(function (i) {
+            var h = document.getElementById('section-' + i);
+            if (h) { headings.push(h); }
+        });
+        if (!headings.length) { return; }
+
+        function setCurrent(id) {
+            Array.prototype.forEach.call(links, function (a) {
+                a.classList.toggle('is-current', a.getAttribute('data-pg-toc-link') === id);
+            });
+        }
+
+        var visible = {};
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                visible[e.target.id] = e.isIntersecting;
+            });
+            /* The current section is the first heading still on screen. */
+            for (var i = 0; i < headings.length; i++) {
+                if (visible[headings[i].id]) {
+                    setCurrent(headings[i].id.replace('section-', ''));
+                    return;
+                }
+            }
+        }, { rootMargin: '-10% 0px -70% 0px' });
+
+        headings.forEach(function (h) { io.observe(h); });
+    }
+
     /* --------------------------------------------------------------------- */
 
     function boot() {
@@ -483,6 +530,7 @@
         Array.prototype.forEach.call(document.querySelectorAll('[data-pg-stepper]'), initStepper);
         Array.prototype.forEach.call(document.querySelectorAll('[data-pg-caps]'), initCapFilter);
         Array.prototype.forEach.call(document.querySelectorAll('[data-pg-accordion]'), initAccordion);
+        Array.prototype.forEach.call(document.querySelectorAll('[data-pg-toc]'), initToc);
     }
 
     if (document.readyState === 'loading') {

@@ -106,7 +106,7 @@ per page, not decoration.
 | 1 | Products listing + 6 product pages | **done** — see below |
 | 2 | Services listing + 10 service pages | **done** — see below |
 | 3 | Courses listing + 11 course pages | **done** — see below |
-| 4 | Research + articles | see below |
+| 4 | Research + articles | **done** — see below |
 | 5 | Company pages (about, contact, industries, case studies, faqs, blog, legal, resources) | see below |
 | 6 | Integration, responsive, regression | see below |
 
@@ -172,6 +172,33 @@ Measured:
 | Toggle behaviour | data-open, aria-expanded, panel hidden all agree |
 | Meter text | updates 1 of N to 3 of N |
 | `/courses` level filter | 3 beginner + 3 intermediate + 5 advanced = 11 |
+| Console / page errors | 0 |
+| Horizontal overflow, 5 viewports | 0px |
+| Homepage HTML hash | unchanged |
+
+### Batch 4 — Research and articles (complete)
+
+Built: research area filter + abstract accordion on `research.html`,
+scroll-spy table of contents on `blog_article.html`, `.pg-toc*` styles.
+
+Research notes were static cards with the abstract always visible. They are now
+one line per note with the abstract, keywords and status behind a toggle, and a
+filter by research area. Only areas that actually have a note are offered.
+
+Long guides gained a contents panel. Section IDs are generated from the same
+loop that builds the list, so a link can never point at a heading that does not
+exist, and the current section is tracked with one observer rather than a
+scroll handler.
+
+Measured:
+
+| Check | Result |
+| --- | --- |
+| `/research` filter | 4 of 4; only 3 areas offered, each non-empty |
+| `/research` accordion | toggles, 1 open on load |
+| 12 article pages | 200, TOC links == H2 ids, 0 broken anchors |
+| Duplicate element IDs | 0 on all 12 articles |
+| Scroll-spy | exactly 1 current section |
 | Console / page errors | 0 |
 | Horizontal overflow, 5 viewports | 0px |
 | Homepage HTML hash | unchanged |
