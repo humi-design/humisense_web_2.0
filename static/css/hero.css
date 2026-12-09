@@ -7,31 +7,23 @@
    the particle network that used to occupy the right column are gone: the
    demonstration carries the visual weight instead.
 
-   The hero shares the cream field with .env--cream elsewhere on the site, so
-   the two read as one palette rather than a themed island.
+   The field and typography are the services hero's: the section paints the
+   page ground itself rather than a hero-local tint, so the two first screens
+   match exactly in both themes and neither can drift from the other.
    ========================================================================== */
 
 .hero {
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    background: var(--c-cream);
-    color: var(--c-charcoal);
+    /* The page ground, not a hero-local tone: this is the same value the
+       services hero shows through its transparent section. Sourcing it from
+       --bg keeps the two heroes on one field in both themes without a second
+       palette to keep in sync. */
+    background: var(--bg);
+    color: var(--ink);
     padding-top: calc(var(--nav-h) + clamp(1.25rem, 2.6vw, 2rem));
     padding-bottom: clamp(1.75rem, 4vw, 3rem);
-}
-
-/* A single soft light source from the upper right, warm rather than blue.
-   Kept very low-contrast so it never competes with the interface. */
-.hero::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    background:
-        radial-gradient(60% 45% at 82% 4%, rgba(243, 201, 79, 0.24), transparent 62%),
-        radial-gradient(50% 40% at 6% 22%, rgba(255, 253, 247, 0.9), transparent 70%);
-    pointer-events: none;
 }
 
 /* --- Frame --------------------------------------------------------------- */
@@ -64,7 +56,16 @@
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: #7a6a2f;
+    /* Falls back to the muted ink so it stays readable on the dark ground;
+       the violet accent is applied only in light mode below. */
+    color: var(--ink-mute);
+}
+
+/* Small-text accent, matched to the services hero. Violet as text only clears
+   4.5:1 on the warm cream, so it is scoped to light mode like the equivalent
+   rule in environments.css. */
+html:not(.dark) .hero__eyebrow {
+    color: #6335c9;
 }
 
 .hero__eyebrow::before {
@@ -83,17 +84,23 @@
     line-height: 1.06;
     letter-spacing: -0.035em;
     text-wrap: balance;
-    color: var(--c-charcoal);
+    color: var(--ink);
 }
 
-/* The gold accent marks the promise, not a random word: what the system is
-   for is the phrase that earns the colour. */
+/* The emphasised phrase carries the same three-tone accent gradient the
+   services hero uses, so the two first screens read as one system. */
 .hero__title em {
     font-style: normal;
-    color: var(--c-charcoal);
-    background-image: linear-gradient(180deg, transparent 62%, rgba(243, 201, 79, 0.75) 62%);
-    background-repeat: no-repeat;
-    background-size: 100% 100%;
+    background: linear-gradient(
+        96deg,
+        var(--orange-ink) 0%,
+        var(--magenta-ink) 56%,
+        var(--blue-deep) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
 }
 
 .hero__lead {
@@ -101,7 +108,7 @@
     max-width: 40rem;
     font-size: clamp(0.98rem, 1.15vw, 1.1rem);
     line-height: 1.65;
-    color: #4a4a42;
+    color: var(--ink-mute);
 }
 
 .hero__cta {
@@ -150,37 +157,26 @@
 
 /* ==========================================================================
    DARK THEME
-   The cream field inverts to the site's dark surface. The demonstration keeps
-   its own light interface in both themes — it is a product screenshot, and
-   inverting a product UI would misrepresent it.
+   The base rules read --bg and --ink, which already carry the dark values, so
+   the field and title invert on their own. Only the two values that are not
+   tokens need stating: the small-text accent (violet falls to 3.9:1 on the
+   dark ground) and the emphasis gradient, which uses the dark-theme ink
+   variants. The demonstration keeps its own light interface in both themes —
+   it is a product screenshot, and inverting a product UI would misrepresent
+   it.
    ========================================================================== */
 
-.dark .hero {
-    background: #151510;
-    color: var(--c-cream);
-}
-
-.dark .hero::before {
-    background:
-        radial-gradient(60% 45% at 82% 4%, rgba(243, 201, 79, 0.1), transparent 62%),
-        radial-gradient(50% 40% at 6% 22%, rgba(247, 240, 223, 0.04), transparent 70%);
-}
-
-.dark .hero__eyebrow {
-    color: var(--c-golden);
-}
-
-.dark .hero__title {
-    color: var(--c-cream);
-}
-
 .dark .hero__title em {
-    color: var(--c-cream);
-    background-image: linear-gradient(180deg, transparent 62%, rgba(243, 201, 79, 0.42) 62%);
-}
-
-.dark .hero__lead {
-    color: #b9b6ac;
+    background: linear-gradient(
+        96deg,
+        var(--orange-ink) 0%,
+        var(--magenta-ink) 56%,
+        var(--blue-deep) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {

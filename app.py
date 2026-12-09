@@ -867,7 +867,17 @@ def add_seo_headers(response):
     if request.endpoint not in ('static', 'sitemap', 'robots_txt'):
         response.headers.setdefault('X-Robots-Tag', 'index, follow')
     if request.endpoint == 'static':
-        response.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
+        # Fingerprinted assets (images, fonts) never change under the same URL,
+        # so they can be cached indefinitely. Stylesheets and scripts are
+        # referenced without a content hash, so an immutable year-long cache
+        # would pin visitors to whatever version they first downloaded and
+        # later CSS fixes would never reach them. Those revalidate instead,
+        # which costs a 304 rather than a full download.
+        ext = request.path.rsplit('.', 1)[-1].lower() if '.' in request.path else ''
+        if ext in ('css', 'js'):
+            response.headers['Cache-Control'] = 'public, max-age=0, must-revalidate'
+        else:
+            response.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
     elif request.endpoint in ('sitemap', 'robots_txt'):
         response.headers['Cache-Control'] = 'public, max-age=3600'
     return response
