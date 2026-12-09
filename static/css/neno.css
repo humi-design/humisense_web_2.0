@@ -1017,6 +1017,280 @@
     padding-top: var(--sp-3);
 }
 
+/* --- 13e. Case studies ---------------------------------------------------- */
+
+.neno-studies {
+    display: grid;
+    gap: var(--sp-5);
+}
+
+.neno-study {
+    padding: var(--sp-6);
+    background: var(--surface-solid);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+}
+
+.neno-study__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-4);
+    flex-wrap: wrap;
+    margin-bottom: var(--sp-4);
+}
+
+.neno-study__idx {
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    font-weight: 600;
+    color: var(--ink-faint);
+    letter-spacing: 0.06em;
+}
+
+.neno-study__meta {
+    display: flex;
+    gap: var(--sp-2);
+    flex-wrap: wrap;
+}
+
+.neno-study__title {
+    font-family: var(--font-display);
+    font-size: var(--t-xl);
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    margin: 0 0 var(--sp-5);
+}
+
+.neno-study__body {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: var(--sp-5);
+    padding-top: var(--sp-5);
+    border-top: 1px solid var(--line);
+}
+
+.neno-study__label {
+    font-size: var(--t-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 0 0 var(--sp-2);
+}
+
+.neno-study__text {
+    color: var(--ink-mute);
+    line-height: 1.7;
+    margin: 0;
+}
+
+.neno-study__components {
+    margin-top: var(--sp-5);
+    padding-top: var(--sp-5);
+    border-top: 1px solid var(--line);
+}
+
+.neno-study__note {
+    margin: var(--sp-4) 0 0;
+    padding-left: var(--sp-4);
+    border-left: 2px solid var(--line-strong);
+    font-size: var(--t-sm);
+    color: var(--ink-faint);
+    line-height: 1.65;
+}
+
+/* --- 13f. Plate (text panel in a row) ------------------------------------- */
+
+.neno-plate {
+    padding: var(--sp-7);
+    background: var(--surface-solid);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    position: relative;
+}
+
+.neno-plate::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: var(--blue);
+    border-radius: var(--r-md) 0 0 var(--r-md);
+}
+
+.neno-plate__label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: var(--sp-4);
+}
+
+.neno-plate__text {
+    font-family: var(--font-display);
+    font-size: var(--t-lg);
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+    margin: 0 0 var(--sp-5);
+    text-wrap: balance;
+}
+
+.neno-plate__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--sp-3);
+}
+
+.neno-plate__list li {
+    position: relative;
+    padding-left: var(--sp-5);
+    font-size: var(--t-sm);
+    color: var(--ink-mute);
+    line-height: 1.5;
+}
+
+.neno-plate__list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.55em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--blue);
+    opacity: 0.6;
+}
+
+/* --- 13g. Team ------------------------------------------------------------ */
+
+.neno-team {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: var(--sp-5);
+}
+
+.neno-member {
+    padding: var(--sp-6);
+    background: var(--surface-solid);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    text-align: center;
+}
+
+.neno-member__initials {
+    width: 3.5rem;
+    height: 3.5rem;
+    margin: 0 auto var(--sp-4);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--bg-deep);
+    border: 1px solid var(--line-strong);
+    font-family: var(--font-display);
+    font-size: var(--t-lg);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+}
+
+.neno-member__name {
+    font-family: var(--font-display);
+    font-size: var(--t-lg);
+    letter-spacing: -0.015em;
+    margin: 0 0 var(--sp-1);
+}
+
+.neno-member__role {
+    font-size: var(--t-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin: 0 0 var(--sp-3);
+}
+
+.neno-member__bio {
+    font-size: var(--t-sm);
+    color: var(--ink-mute);
+    line-height: 1.65;
+    margin: 0;
+}
+
+/* --- 13h. Stat strip ------------------------------------------------------ */
+
+.neno-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    border-top: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+}
+
+.neno-stat {
+    padding: var(--sp-5);
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+}
+
+.neno-stat__value {
+    font-family: var(--font-display);
+    font-size: var(--t-lg);
+    letter-spacing: -0.02em;
+    margin: 0 0 var(--sp-2);
+}
+
+.neno-stat__label {
+    font-size: var(--t-sm);
+    color: var(--ink-mute);
+    line-height: 1.55;
+    margin: 0;
+}
+
+/* --- 13i. Contact detail list --------------------------------------------- */
+
+.neno-contact-list {
+    border-top: 1px solid var(--line);
+}
+
+.neno-contact-item {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: var(--sp-4);
+    padding: var(--sp-4) 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.neno-contact-item__label {
+    font-size: var(--t-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 0;
+    padding-top: 0.15rem;
+}
+
+.neno-contact-item__value {
+    color: var(--ink-mute);
+    line-height: 1.7;
+}
+
+.neno-contact-item__value a {
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line-strong);
+}
+
+.neno-contact-item__value a:hover {
+    color: var(--blue);
+    border-bottom-color: var(--blue);
+}
+
 /* --- 14. Responsive ------------------------------------------------------ */
 
 @media (max-width: 900px) {
@@ -1045,6 +1319,11 @@
 
     .neno-index-item__go {
         display: none;
+    }
+
+    .neno-contact-item {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--sp-1);
     }
 
     /* Flipped rows must keep text first on narrow screens, or the reader
