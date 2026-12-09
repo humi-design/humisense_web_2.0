@@ -46,6 +46,26 @@
     max-width: 46rem;
 }
 
+/* --- Two-column layout --------------------------------------------------- */
+
+/* Type left, demonstration right, from 1181px up. The breakpoint matches the
+   component's own at 1180px: below it the demonstration folds its workflow
+   graph into one column, which in a half-width slot grows to over 1000px tall
+   and dwarfs the text. Side by side only while the demo can still render its
+   internal two-column body. */
+@media (min-width: 1181px) {
+    .hero__inner {
+        display: grid;
+        grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+        align-items: center;
+        gap: clamp(1.5rem, 2.6vw, 3rem);
+    }
+
+    .hero__col {
+        max-width: none;
+    }
+}
+
 .hero__eyebrow {
     display: inline-flex;
     align-items: center;
@@ -124,9 +144,11 @@ html:not(.dark) .hero__eyebrow {
     width: 100%;
 }
 
-/* The component is wide by nature — an eight-node graph plus a stage panel
-   does not survive being squeezed into a column. It is given the full shell
-   width, which is the point of the layout change. */
+/* In the right-hand column the component renders at roughly 0.7 of its design
+   width. Its type sizes are fixed in px, so they do not follow the box: the
+   labels stay at their designed size and the nodes reflow instead. That is the
+   behaviour wanted here — the demonstration reads as a whole product surface
+   at a smaller footprint, rather than as a shrunken screenshot. */
 .hero__demo .rga {
     width: 100%;
 }
