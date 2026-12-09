@@ -69,29 +69,35 @@
             <p class="section-subtitle">A comprehensive curriculum designed for practical application.</p>
         </div>
         
-        <div class="max-w-4xl mx-auto">
-            {% for module in course.curriculum %}
-            <div class="card mb-lg overflow-hidden">
-                <div class="p-xl">
-                    <div class="flex items-center gap-lg mb-lg">
-                        <div class="w-12 h-12 rounded-xl flex items-center justify-center font-bold flex-shrink-0" style="background-color: {{ course.color }}; color: #16130a;">
-                            {{ module.module }}
-                        </div>
-                        <h3 class="text-lg font-semibold">{{ module.title }}</h3>
-                    </div>
-                    <ul class="space-y-sm ml-lg">
-                        {% for topic in module.topics %}
-                        <li class="flex items-center gap-sm text-secondary text-sm">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0">
-                                <polyline points="9 18 15 12 9 6"/>
-                            </svg>
-                            {{ topic }}
-                        </li>
-                        {% endfor %}
-                    </ul>
-                </div>
+        <div class="max-w-4xl mx-auto" data-pg-accordion>
+            {# Fourteen modules fully expanded is a wall of text. One line per
+               module, first one open, with a meter showing how much is open. #}
+            <div class="pg-meter" style="margin-bottom:0.9rem;">
+                <span data-pg-meter-text aria-live="polite"></span>
+                <span class="pg-meter__track"><span class="pg-meter__fill" data-pg-meter-fill></span></span>
             </div>
-            {% endfor %}
+
+            <ul class="pg-accordion">
+                {% for module in course.curriculum %}
+                <li class="pg-acc-item" data-pg-acc data-open="{{ 'true' if loop.first else 'false' }}">
+                    <button type="button" class="pg-acc-btn" data-pg-acc-btn
+                            aria-expanded="{{ 'true' if loop.first else 'false' }}">
+                        <span class="pg-acc-num">{{ '%02d' % module.module }}</span>
+                        <span class="pg-acc-title">{{ module.title }}</span>
+                        <svg class="pg-acc-chev" xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M9 18l6-6-6-6"/>
+                        </svg>
+                    </button>
+                    <div class="pg-acc-panel" data-pg-acc-panel {% if not loop.first %}hidden{% endif %}>
+                        <ul>
+                            {% for topic in module.topics %}<li>{{ topic }}</li>{% endfor %}
+                        </ul>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
         </div>
     </div>
 </section>

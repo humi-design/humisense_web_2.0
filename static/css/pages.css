@@ -639,7 +639,163 @@
     .pg-prod-stage { min-height: 0; }
 }
 
+/* --- Curriculum accordion (Batch 3) -------------------------------------- */
+
+.pg-accordion {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pg-acc-item {
+    border-radius: var(--r-md);
+    border: 1px solid var(--env-line, var(--line));
+    background: var(--env-card, #fffdf7);
+    overflow: hidden;
+    transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.pg-acc-item[data-open="true"] { border-color: #e8b23a; }
+
+.pg-acc-btn {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.8rem 0.9rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.pg-acc-btn:hover { background: color-mix(in srgb, var(--env-ink, #171714) 4%, transparent); }
+
+.pg-acc-btn:focus-visible {
+    outline: 2px solid var(--env-accent, var(--c-elec-blue));
+    outline-offset: -2px;
+}
+
+.pg-acc-num {
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: var(--r-2xs);
+    border: 1px solid var(--env-line, var(--line));
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--env-ink, var(--ink));
+    flex-shrink: 0;
+}
+
+.pg-acc-item[data-open="true"] .pg-acc-num {
+    background: #e8b23a;
+    border-color: #e8b23a;
+    color: #16130a;
+}
+
+.pg-acc-title {
+    font-size: var(--t-sm);
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--env-ink, var(--ink));
+}
+
+.pg-acc-chev {
+    color: var(--env-ink-mute, var(--ink-mute));
+    transition: transform var(--dur-fast) var(--ease-out);
+    flex-shrink: 0;
+}
+
+.pg-acc-item[data-open="true"] .pg-acc-chev { transform: rotate(90deg); }
+
+.pg-acc-panel {
+    padding: 0 0.9rem 0.85rem 3.55rem;
+}
+
+.pg-acc-panel ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 0.3rem 0.9rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pg-acc-panel li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+    font-size: var(--t-sm);
+    line-height: 1.5;
+    color: var(--env-ink-mute, var(--ink-mute));
+}
+
+.pg-acc-panel li::before {
+    content: "";
+    flex-shrink: 0;
+    width: 4px;
+    height: 4px;
+    margin-top: 0.5rem;
+    border-radius: 50%;
+    background: var(--env-accent, var(--c-orange-deep));
+}
+
+/* --- Progress meter (Batch 3) -------------------------------------------- */
+
+.pg-meter {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--env-ink-mute, var(--ink-mute));
+}
+
+.pg-meter__track {
+    flex: 1;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--env-line, var(--line));
+    overflow: hidden;
+}
+
+.pg-meter__fill {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: #e8b23a;
+    transition: width 300ms var(--ease-out);
+}
+
+/* --- Course card meta ---------------------------------------------------- */
+
+.pg-course-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin-bottom: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pg-acc-chev,
+    .pg-meter__fill { transition: none; }
+}
+
+/* --- Responsive ---------------------------------------------------------- */
+
 @media (max-width: 620px) {
     .pg-steps { grid-template-columns: minmax(0, 1fr); }
     .pg-step { flex-direction: row; align-items: center; gap: 0.6rem; }
+    .pg-acc-panel { padding-left: 0.9rem; }
+    .pg-acc-btn { gap: 0.5rem; padding: 0.7rem; }
 }

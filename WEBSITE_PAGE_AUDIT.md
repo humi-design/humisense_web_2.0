@@ -105,7 +105,7 @@ per page, not decoration.
 | --- | --- | --- |
 | 1 | Products listing + 6 product pages | **done** — see below |
 | 2 | Services listing + 10 service pages | **done** — see below |
-| 3 | Courses listing + 11 course pages | see below |
+| 3 | Courses listing + 11 course pages | **done** — see below |
 | 4 | Research + articles | see below |
 | 5 | Company pages (about, contact, industries, case studies, faqs, blog, legal, resources) | see below |
 | 6 | Integration, responsive, regression | see below |
@@ -151,6 +151,27 @@ Measured:
 | 10 service pages, stepper present | 5 steps each, correct titles |
 | Stepper selection, click + arrow keys | detail and rail update, 1 selected |
 | `/services` filter | 12 of 12; groups sum to 12 |
+| Console / page errors | 0 |
+| Horizontal overflow, 5 viewports | 0px |
+| Homepage HTML hash | unchanged |
+
+### Batch 3 — Courses (complete)
+
+Built: curriculum accordion + progress meter on `course_detail.html`, level
+filter on `courses.html`, `.pg-acc*` and `.pg-meter*` styles.
+
+A fourteen-module course rendered every module and every topic at once. It is
+now one line per module with the first open, and a meter reporting how much of
+the curriculum is expanded. `aria-expanded` and panel `hidden` are kept in sync.
+
+Measured:
+
+| Check | Result |
+| --- | --- |
+| 11 course pages, accordion present | 6–14 items, 1 open on load |
+| Toggle behaviour | data-open, aria-expanded, panel hidden all agree |
+| Meter text | updates 1 of N to 3 of N |
+| `/courses` level filter | 3 beginner + 3 intermediate + 5 advanced = 11 |
 | Console / page errors | 0 |
 | Horizontal overflow, 5 viewports | 0px |
 | Homepage HTML hash | unchanged |

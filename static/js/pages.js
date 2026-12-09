@@ -433,6 +433,47 @@
         apply('all');
     }
 
+    /* ---------------------------------------------------------------------
+       Curriculum accordion (Batch 3)
+
+       A course with fourteen modules and four topics each is a wall of text
+       when fully expanded. This collapses it to one line per module and opens
+       the first. The meter shows how much of the curriculum is open, which
+       gives a sense of course size at a glance.
+       --------------------------------------------------------------------- */
+
+    function initAccordion(root) {
+        var items = root.querySelectorAll('[data-pg-acc]');
+        var meter = root.querySelector('[data-pg-meter-fill]');
+        var meterText = root.querySelector('[data-pg-meter-text]');
+        if (!items.length) { return; }
+
+        function refresh() {
+            var open = 0;
+            Array.prototype.forEach.call(items, function (item) {
+                var isOpen = item.getAttribute('data-open') === 'true';
+                if (isOpen) { open++; }
+                var btn = item.querySelector('[data-pg-acc-btn]');
+                var panel = item.querySelector('[data-pg-acc-panel]');
+                if (btn) { btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false'); }
+                if (panel) { panel.hidden = !isOpen; }
+            });
+            if (meter) { meter.style.width = (open / items.length * 100) + '%'; }
+            if (meterText) { meterText.textContent = open + ' of ' + items.length + ' open'; }
+        }
+
+        Array.prototype.forEach.call(items, function (item) {
+            var btn = item.querySelector('[data-pg-acc-btn]');
+            if (!btn) { return; }
+            btn.addEventListener('click', function () {
+                item.setAttribute('data-open', item.getAttribute('data-open') === 'true' ? 'false' : 'true');
+                refresh();
+            });
+        });
+
+        refresh();
+    }
+
     /* --------------------------------------------------------------------- */
 
     function boot() {
@@ -441,6 +482,7 @@
 
         Array.prototype.forEach.call(document.querySelectorAll('[data-pg-stepper]'), initStepper);
         Array.prototype.forEach.call(document.querySelectorAll('[data-pg-caps]'), initCapFilter);
+        Array.prototype.forEach.call(document.querySelectorAll('[data-pg-accordion]'), initAccordion);
     }
 
     if (document.readyState === 'loading') {
