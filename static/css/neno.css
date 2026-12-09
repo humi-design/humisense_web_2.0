@@ -751,10 +751,21 @@
     color: var(--ink-faint);
 }
 
-.neno-step__title {
+.neno-step__kicker {
+    font-size: var(--t-xs);
     font-weight: 600;
-    font-size: var(--t-base);
-    margin: 0 0 2px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 0 0 var(--sp-1);
+}
+
+.neno-step__title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--t-lg);
+    letter-spacing: -0.015em;
+    margin: 0 0 var(--sp-2);
     color: var(--ink);
 }
 
@@ -899,6 +910,16 @@
     letter-spacing: 0.04em;
 }
 
+.neno-article-cat {
+    display: inline-block;
+    font-size: var(--t-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: var(--sp-2);
+}
+
 .neno-index-item__title {
     font-family: var(--font-display);
     font-size: var(--t-lg);
@@ -929,6 +950,71 @@
 .neno-index-item:hover .neno-index-item__go {
     transform: translateX(3px);
     color: var(--blue);
+}
+
+/* --- 13d. Learning paths -------------------------------------------------- */
+
+.neno-paths {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: var(--sp-5);
+}
+
+.neno-path {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    padding: var(--sp-6);
+    background: var(--surface-solid);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    text-decoration: none;
+    color: inherit;
+    transition: transform var(--dur-fast) var(--ease-out),
+                border-color var(--dur-fast) var(--ease-out),
+                box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.neno-path:hover {
+    transform: translateY(-3px);
+    border-color: var(--line-strong);
+    box-shadow: var(--elev-2);
+}
+
+.neno-path:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+}
+
+.neno-path__num {
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+}
+
+.neno-path__title {
+    font-family: var(--font-display);
+    font-size: var(--t-lg);
+    letter-spacing: -0.015em;
+    margin: 0;
+}
+
+.neno-path__text {
+    color: var(--ink-mute);
+    line-height: 1.65;
+    margin: 0;
+    flex: 1;
+}
+
+.neno-path__cta {
+    font-size: var(--t-sm);
+    font-weight: 600;
+    color: var(--blue);
+    margin-top: auto;
+    padding-top: var(--sp-3);
 }
 
 /* --- 14. Responsive ------------------------------------------------------ */
