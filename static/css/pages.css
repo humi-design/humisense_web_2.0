@@ -857,6 +857,88 @@
     outline-offset: 2px;
 }
 
+/* --- FAQ search + accordion (Batch 5) ------------------------------------ */
+
+.pg-search {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+    padding: 0.55rem 0.8rem;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--env-line, var(--line));
+    background: var(--env-card, #fffdf7);
+}
+
+.pg-search:focus-within { border-color: var(--env-ink, var(--ink)); }
+
+.pg-search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--env-ink, var(--ink));
+    font-family: inherit;
+    font-size: var(--t-sm);
+    outline: none;
+}
+
+.pg-search input::placeholder { color: var(--env-ink-mute, var(--ink-mute)); opacity: 0.75; }
+
+.pg-search svg { flex-shrink: 0; color: var(--env-ink-mute, var(--ink-mute)); }
+
+.pg-search__clear {
+    border: 0;
+    background: transparent;
+    color: var(--env-ink-mute, var(--ink-mute));
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    padding: 0.1rem 0.3rem;
+}
+
+.pg-search__clear:hover { color: var(--env-ink, var(--ink)); }
+
+.pg-search__clear:focus-visible {
+    outline: 2px solid var(--env-accent, var(--c-elec-blue));
+    outline-offset: 2px;
+}
+
+.pg-faq-group { margin-bottom: 1.75rem; }
+
+.pg-faq-group__title {
+    margin: 0 0 0.7rem;
+    font-family: var(--font-display);
+    font-size: var(--t-lg);
+    letter-spacing: -0.015em;
+    color: var(--env-ink, var(--ink));
+}
+
+.pg-faq-group[hidden] { display: none; }
+
+.pg-faq-empty {
+    display: none;
+    padding: 1.25rem;
+    border-radius: var(--r-md);
+    border: 1px dashed var(--env-line, var(--line));
+    font-size: var(--t-sm);
+    color: var(--env-ink-mute, var(--ink-mute));
+    text-align: center;
+}
+
+.pg-faq-empty.is-visible { display: block; }
+
+/* --- Tag row (Batch 5) --------------------------------------------------- */
+
+.pg-tagrow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin: 0 0 0.6rem;
+}
+
 /* --- Responsive ---------------------------------------------------------- */
 
 @media (max-width: 620px) {

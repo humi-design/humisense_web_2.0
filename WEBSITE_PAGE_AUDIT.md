@@ -107,7 +107,7 @@ per page, not decoration.
 | 2 | Services listing + 10 service pages | **done** — see below |
 | 3 | Courses listing + 11 course pages | **done** — see below |
 | 4 | Research + articles | **done** — see below |
-| 5 | Company pages (about, contact, industries, case studies, faqs, blog, legal, resources) | see below |
+| 5 | Company pages (about, contact, industries, case studies, faqs, blog, legal, resources) | **done** — see below |
 | 6 | Integration, responsive, regression | see below |
 
 ### Batch 1 — Products (complete)
@@ -199,6 +199,31 @@ Measured:
 | 12 article pages | 200, TOC links == H2 ids, 0 broken anchors |
 | Duplicate element IDs | 0 on all 12 articles |
 | Scroll-spy | exactly 1 current section |
+| Console / page errors | 0 |
+| Horizontal overflow, 5 viewports | 0px |
+| Homepage HTML hash | unchanged |
+
+### Batch 5 — Company pages (complete)
+
+Built: FAQ search + accordion on `faqs_page.html`, topic filter on
+`blog_index.html`, sector filter on `case_studies_page.html`, `.pg-search*`
+styles.
+
+The FAQ page is the AEO surface, so its answers must stay readable without
+JavaScript. They do: all 18 questions and 18 answers are present in the raw
+HTML, and the accordion only hides panels visually. Search filters question and
+answer text and hides a group once none of its questions match.
+
+Measured:
+
+| Check | Result |
+| --- | --- |
+| `/faqs` items in raw HTML (no JS) | 18 questions, 18 answers, 3,307 words |
+| `/faqs` search: RFQ / cost / agent / no-match | 3 / 2 / 3 / 0 with empty state |
+| `/faqs` clear button and Escape | restore all 18 |
+| `/blog` topic filter | 8 topics, counts sum to 12 |
+| `/case-studies` sector filter | 4 sectors, counts sum to 4 |
+| Contact form validation | still returns 400 for missing name/email |
 | Console / page errors | 0 |
 | Horizontal overflow, 5 viewports | 0px |
 | Homepage HTML hash | unchanged |

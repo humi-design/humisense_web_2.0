@@ -521,6 +521,72 @@
         headings.forEach(function (h) { io.observe(h); });
     }
 
+    /* ---------------------------------------------------------------------
+       FAQ search (Batch 5)
+
+       Filters question and answer text as the reader types, hiding a group
+       once none of its questions match. Matching is done on lowercased text
+       only, so it works regardless of case and does not need a dependency.
+       --------------------------------------------------------------------- */
+
+    function initFaqSearch(root) {
+        var input = root.querySelector('[data-pg-faq-input]');
+        var groups = root.querySelectorAll('[data-pg-faq-group]');
+        var empty = root.querySelector('[data-pg-faq-empty]');
+        var clear = root.querySelector('[data-pg-faq-clear]');
+        var count = root.querySelector('[data-pg-faq-count]');
+        if (!input || !groups.length) { return; }
+
+        var items = [];
+        Array.prototype.forEach.call(groups, function (group) {
+            Array.prototype.forEach.call(group.querySelectorAll('[data-pg-faq-item]'), function (item) {
+                items.push({
+                    el: item,
+                    group: group,
+                    text: (item.textContent || '').toLowerCase().replace(/\s+/g, ' ')
+                });
+            });
+        });
+
+        function apply() {
+            var q = input.value.trim().toLowerCase().replace(/\s+/g, ' ');
+            var shown = 0;
+
+            items.forEach(function (it) {
+                var match = !q || it.text.indexOf(q) !== -1;
+                it.el.hidden = !match;
+                if (match) { shown++; }
+            });
+
+            /* A group is hidden when every question inside it is hidden. */
+            Array.prototype.forEach.call(groups, function (group) {
+                var any = Array.prototype.some.call(
+                    group.querySelectorAll('[data-pg-faq-item]'),
+                    function (el) { return !el.hidden; }
+                );
+                group.hidden = !any;
+            });
+
+            if (empty) { empty.classList.toggle('is-visible', shown === 0); }
+            if (count) { count.textContent = q ? shown + ' of ' + items.length : ''; }
+            if (clear) { clear.hidden = !q; }
+        }
+
+        input.addEventListener('input', apply);
+        if (clear) {
+            clear.addEventListener('click', function () {
+                input.value = '';
+                apply();
+                input.focus();
+            });
+        }
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') { input.value = ''; apply(); }
+        });
+
+        apply();
+    }
+
     /* --------------------------------------------------------------------- */
 
     function boot() {
@@ -531,6 +597,7 @@
         Array.prototype.forEach.call(document.querySelectorAll('[data-pg-caps]'), initCapFilter);
         Array.prototype.forEach.call(document.querySelectorAll('[data-pg-accordion]'), initAccordion);
         Array.prototype.forEach.call(document.querySelectorAll('[data-pg-toc]'), initToc);
+        Array.prototype.forEach.call(document.querySelectorAll('[data-pg-faq-search]'), initFaqSearch);
     }
 
     if (document.readyState === 'loading') {

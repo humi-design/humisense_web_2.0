@@ -18,9 +18,22 @@
 
 <section class="section">
     <div class="section-container">
+        {% set categories = articles | map(attribute='category') | unique | list %}
+        <div data-pg-caps>
+            <div class="pg-filter-bar" role="group" aria-label="Filter articles by topic">
+                <button type="button" class="pg-btn is-active" data-pg-filter="all" aria-pressed="true">All topics</button>
+                {% for cat in categories %}
+                <button type="button" class="pg-btn"
+                        data-pg-filter="{{ cat | lower | replace(' ', '-') | replace('&', 'and') }}"
+                        aria-pressed="false">{{ cat }}</button>
+                {% endfor %}
+                <span class="pg-filter-count" data-pg-count aria-live="polite"></span>
+            </div>
+
         <div class="seo-cards seo-cards--wide">
             {% for article in articles %}
-            <article class="seo-card seo-card--article">
+            <article class="seo-card seo-card--article"
+                     data-pg-tags="{{ article.category | lower | replace(' ', '-') | replace('&', 'and') }}">
                 <span class="seo-card-category">{{ article.category }}</span>
                 <h2 class="seo-card-title"><a href="{{ url_for('blog_article', slug=article.slug) }}">{{ article.title }}</a></h2>
                 <p>{{ article.description }}</p>
@@ -30,6 +43,7 @@
                 </div>
             </article>
             {% endfor %}
+        </div>
         </div>
 
         <div class="seo-crosslinks">
