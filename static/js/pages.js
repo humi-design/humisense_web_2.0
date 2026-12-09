@@ -343,11 +343,104 @@
         });
     }
 
+    /* ---------------------------------------------------------------------
+       Process stepper (Batch 2)
+
+       The service pages describe an approach as an ordered list. This turns it
+       into a navigable sequence: selecting a step shows its detail and fills
+       the rail to the step's position, so progress through the method is
+       visible rather than implied.
+       --------------------------------------------------------------------- */
+
+    function initStepper(root) {
+        var steps = root.querySelectorAll('[data-pg-step]');
+        var detail = root.querySelector('[data-pg-step-detail]');
+        var fill = root.querySelector('[data-pg-step-fill]');
+        if (!steps.length || !detail) { return; }
+
+        function select(btn) {
+            Array.prototype.forEach.call(steps, function (s) {
+                s.setAttribute('aria-selected', s === btn ? 'true' : 'false');
+            });
+
+            var idx = Array.prototype.indexOf.call(steps, btn);
+            var title = btn.getAttribute('data-title');
+            var text = btn.getAttribute('data-text');
+
+            detail.innerHTML = '';
+            var h = document.createElement('h3');
+            h.textContent = title;
+            var p = document.createElement('p');
+            p.textContent = text;
+            detail.appendChild(h);
+            detail.appendChild(p);
+
+            if (fill) {
+                fill.style.width = ((idx + 1) / steps.length * 100) + '%';
+            }
+        }
+
+        Array.prototype.forEach.call(steps, function (btn, i) {
+            btn.addEventListener('click', function () { select(btn); });
+            btn.addEventListener('keydown', function (e) {
+                var delta = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1
+                          : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+                if (!delta) { return; }
+                e.preventDefault();
+                var next = steps[(i + delta + steps.length) % steps.length];
+                next.focus();
+                select(next);
+            });
+        });
+
+        if (steps[0]) { select(steps[0]); }
+    }
+
+    /* ---------------------------------------------------------------------
+       Capability filter (Batch 2)
+
+       Filters a capability grid by the technology each capability depends on.
+       Buttons carry aria-pressed so the active filter is exposed to assistive
+       technology, and the count announces how many remain.
+       --------------------------------------------------------------------- */
+
+    function initCapFilter(root) {
+        var buttons = root.querySelectorAll('[data-pg-filter]');
+        var items = root.querySelectorAll('[data-pg-tags]');
+        var count = root.querySelector('[data-pg-count]');
+        if (!buttons.length || !items.length) { return; }
+
+        function apply(filter) {
+            var shown = 0;
+            Array.prototype.forEach.call(items, function (item) {
+                var tags = (item.getAttribute('data-pg-tags') || '').split('|');
+                var match = filter === 'all' || tags.indexOf(filter) !== -1;
+                if (match) { item.removeAttribute('hidden'); shown++; }
+                else { item.setAttribute('hidden', ''); }
+            });
+            if (count) { count.textContent = shown + ' of ' + items.length; }
+        }
+
+        Array.prototype.forEach.call(buttons, function (btn) {
+            btn.addEventListener('click', function () {
+                Array.prototype.forEach.call(buttons, function (b) {
+                    b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+                });
+                apply(btn.getAttribute('data-pg-filter'));
+            });
+        });
+
+        apply('all');
+    }
+
     /* --------------------------------------------------------------------- */
 
     function boot() {
         var explorer = document.querySelector('[data-pg-explorer]');
         if (explorer) { initProductExplorer(explorer); }
+
+        Array.prototype.forEach.call(document.querySelectorAll('[data-pg-stepper]'), initStepper);
+        Array.prototype.forEach.call(document.querySelectorAll('[data-pg-caps]'), initCapFilter);
     }
 
     if (document.readyState === 'loading') {

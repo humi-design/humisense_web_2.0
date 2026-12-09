@@ -469,6 +469,167 @@
     .pg-btn:active { transform: none; }
 }
 
+/* --- Process stepper (Batch 2) ------------------------------------------- */
+
+.pg-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+    counter-reset: pg-step;
+}
+
+.pg-step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.75rem 0.8rem;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--env-line, var(--line));
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out),
+                border-color var(--dur-fast) var(--ease-out);
+}
+
+.pg-step:hover { background: color-mix(in srgb, var(--env-ink, #171714) 4%, transparent); }
+
+.pg-step[aria-selected="true"] {
+    border-color: #e8b23a;
+    background: color-mix(in srgb, #e8b23a 14%, transparent);
+}
+
+.pg-step:focus-visible {
+    outline: 2px solid var(--env-accent, var(--c-elec-blue));
+    outline-offset: 2px;
+}
+
+.pg-step__idx {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    color: var(--env-accent, var(--c-orange-deep));
+}
+
+.pg-step__name {
+    font-size: var(--t-sm);
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--env-ink, var(--ink));
+}
+
+/* Progress rail behind the step row */
+.pg-step-rail {
+    position: relative;
+    height: 2px;
+    margin: 0 0 1.1rem;
+    border-radius: 2px;
+    background: var(--env-line, var(--line));
+    overflow: hidden;
+}
+
+.pg-step-rail__fill {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: #e8b23a;
+    transition: width 320ms var(--ease-out);
+}
+
+.pg-step-detail {
+    padding: 1rem 1.1rem;
+    border-radius: var(--r-md);
+    border: 1px solid var(--env-line, var(--line));
+    background: color-mix(in srgb, var(--env-ink, #171714) 3%, transparent);
+    min-height: 6.5rem;
+}
+
+.pg-step-detail h3 {
+    margin: 0 0 0.4rem;
+    font-family: var(--font-display);
+    font-size: var(--t-lg);
+    letter-spacing: -0.015em;
+    color: var(--env-ink, var(--ink));
+}
+
+.pg-step-detail p {
+    margin: 0;
+    font-size: var(--t-sm);
+    line-height: 1.65;
+    color: var(--env-ink-mute, var(--ink-mute));
+}
+
+/* --- Capability filter (Batch 2) ----------------------------------------- */
+
+.pg-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 1.25rem;
+}
+
+.pg-filter-count {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--env-ink-mute, var(--ink-mute));
+}
+
+.pg-cap-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: 0.7rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pg-cap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.9rem 1rem;
+    border-radius: var(--r-md);
+    border: 1px solid var(--env-line, var(--line));
+    background: var(--env-card, #fffdf7);
+    transition: border-color var(--dur-fast) var(--ease-out),
+                transform var(--dur-fast) var(--ease-out);
+}
+
+.pg-cap:hover { border-color: var(--env-ink, var(--ink)); }
+
+.pg-cap__name {
+    margin: 0;
+    font-size: var(--t-base);
+    font-weight: 600;
+    color: var(--env-ink, var(--ink));
+}
+
+.pg-cap__desc {
+    margin: 0;
+    font-size: var(--t-sm);
+    line-height: 1.55;
+    color: var(--env-ink-mute, var(--ink-mute));
+}
+
+.pg-cap__tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-top: 0.35rem;
+}
+
+.pg-cap[hidden] { display: none; }
+
 /* --- Responsive ---------------------------------------------------------- */
 
 @media (max-width: 900px) {
@@ -476,4 +637,9 @@
         grid-template-columns: minmax(0, 1fr);
     }
     .pg-prod-stage { min-height: 0; }
+}
+
+@media (max-width: 620px) {
+    .pg-steps { grid-template-columns: minmax(0, 1fr); }
+    .pg-step { flex-direction: row; align-items: center; gap: 0.6rem; }
 }

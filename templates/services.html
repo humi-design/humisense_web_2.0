@@ -101,11 +101,40 @@
             <h2 class="section-title">Technical and Delivery Services</h2>
             <p class="section-subtitle">
                 Broader capability that supports an automation programme when it is needed.
+                Filter by discipline to see what applies to your situation.
             </p>
         </div>
+
+        {# Discipline filter. Every service is tagged with the groups it belongs
+           to, so one service can appear under more than one discipline. #}
+        {% set groups = {
+            'web-development': 'build',
+            'mobile-development': 'build',
+            'ai-automation': 'ai',
+            'agentic-ai': 'ai',
+            'ai-agents': 'ai',
+            'machine-learning': 'data',
+            'data-science': 'data',
+            'power-bi': 'data',
+            'analytics-reporting': 'data',
+            'ai-consulting': 'strategy',
+            'cloud-deployment': 'platform',
+            'mlops': 'platform'
+        } %}
+        <div data-pg-caps>
+            <div class="pg-filter-bar" role="group" aria-label="Filter services by discipline">
+                <button type="button" class="pg-btn is-active" data-pg-filter="all" aria-pressed="true">All</button>
+                <button type="button" class="pg-btn" data-pg-filter="ai" aria-pressed="false">AI and agents</button>
+                <button type="button" class="pg-btn" data-pg-filter="data" aria-pressed="false">Data and analytics</button>
+                <button type="button" class="pg-btn" data-pg-filter="build" aria-pressed="false">Product engineering</button>
+                <button type="button" class="pg-btn" data-pg-filter="platform" aria-pressed="false">Platform and MLOps</button>
+                <button type="button" class="pg-btn" data-pg-filter="strategy" aria-pressed="false">Strategy</button>
+                <span class="pg-filter-count" data-pg-count aria-live="polite"></span>
+            </div>
+
         <div class="services-grid stagger-children">
             {% for service in services %}
-            <div class="service-card" style="padding: 2rem;">
+            <div class="service-card" data-pg-tags="{{ groups.get(service.id, 'other') }}" style="padding: 2rem;">
                 <div class="service-icon" style="background: {{ service.color }}15; color: {{ service.color }}; width: 56px; height: 56px; border-radius: 1rem;">
                     {% if service.icon == 'globe' %}
                     <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -172,6 +201,7 @@
                 <p class="text-sm font-semibold text-accent">{{ service.starting_price }}</p>
             </div>
             {% endfor %}
+        </div>
         </div>
     </div>
 </section>

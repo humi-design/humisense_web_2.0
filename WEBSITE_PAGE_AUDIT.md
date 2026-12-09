@@ -104,7 +104,7 @@ per page, not decoration.
 | Batch | Scope | Status |
 | --- | --- | --- |
 | 1 | Products listing + 6 product pages | **done** — see below |
-| 2 | Services listing + 12 service pages | see below |
+| 2 | Services listing + 10 service pages | **done** — see below |
 | 3 | Courses listing + 11 course pages | see below |
 | 4 | Research + articles | see below |
 | 5 | Company pages (about, contact, industries, case studies, faqs, blog, legal, resources) | see below |
@@ -132,5 +132,27 @@ Measured:
 | Console / page errors | 0 |
 | Horizontal overflow, 5 viewports | 0px |
 | Homepage HTML hash | unchanged (`b7841d94…`) |
+
+### Batch 2 — Services (complete)
+
+Built: process stepper on `service_page.html`, discipline filter on
+`services.html`, `.pg-step*` and `.pg-cap*` styles.
+
+The approach list on each service page was a static ordered list. It is now a
+navigable sequence: select a stage to read what happens at it, with a rail that
+fills to the stage's position so progress through the method is visible. The
+listing gained a discipline filter (AI and agents, data and analytics, product
+engineering, platform and MLOps, strategy) with a live count.
+
+Measured:
+
+| Check | Result |
+| --- | --- |
+| 10 service pages, stepper present | 5 steps each, correct titles |
+| Stepper selection, click + arrow keys | detail and rail update, 1 selected |
+| `/services` filter | 12 of 12; groups sum to 12 |
+| Console / page errors | 0 |
+| Horizontal overflow, 5 viewports | 0px |
+| Homepage HTML hash | unchanged |
 
 (Each batch is updated with measured results as it completes.)
