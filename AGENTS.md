@@ -155,7 +155,8 @@ Files, all homepage-only:
 - `templates/components/restaurant_growth_agent.html` — 8 nodes, 8 panels, 7 wires
 - `static/css/restaurant-growth-agent.css` — every selector scoped under `.rga`
 - `static/js/restaurant-growth-agent.js` — the sequencer
-- `templates/components/home_hero.html` — headline/CTAs above, app below
+- `templates/components/home_hero.html` — headline/CTAs and the app, as
+  siblings; `.hero.css` decides whether they sit beside each other or stack
 - `static/css/hero.css` — cream theme; the `.product-plate` block is shared with
   the product pages and must stay
 
@@ -182,6 +183,16 @@ Invariants worth keeping:
   panel. Do not add figures that read as customer results.
 
 Panel titles are `h2` (they are siblings of the `h1`); making them `h3` creates a
-heading-level jump. Hero vertical rhythm is tuned so the app starts ~527px down,
-which keeps the workflow visible on an 800px laptop — check `fold.js`-style
-measurements before adding anything above it.
+heading-level jump.
+
+Layout: the two children of `.hero__inner` are a single column below 1181px and a
+two-column grid above it (copy left, app right). 1181px is not arbitrary — it is
+the app's own breakpoint, where `.rga__body` folds its graph into one column. Put
+that folded app in a half-width slot and it grows past 1000px tall, so side-by-side
+only holds while the app can still lay out its two-column body. Keep the two
+breakpoints aligned if either moves.
+
+Do not shrink the app with `transform: scale()`. Its type is fixed in px, and the
+console tags already sit at 8.8px; scaling would push them under ~7px, below the
+point where an app UI still reads as an app. Reduce its footprint by the column
+ratio instead.
