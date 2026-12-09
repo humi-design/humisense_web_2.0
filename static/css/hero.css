@@ -2,329 +2,195 @@
    HUMISENSE — signature hero
    ==========================================================================
 
-   The first screen is a deep blue field with a warm glow behind the
-   sculpture. Type sits left, the object right, and on narrow screens they
-   stack with the object reduced rather than hidden.
+   The first screen is a warm cream field. Type sits above, the live
+   Restaurant Growth Agent below. The purple gradient, the WebGL sculpture and
+   the particle network that used to occupy the right column are gone: the
+   demonstration carries the visual weight instead.
 
-   The static composition is the source of truth: it is what renders with no
-   JS, no WebGL and reduced motion. The canvas mounts over it only once the
-   module confirms it can run.
+   The hero shares the cream field with .env--cream elsewhere on the site, so
+   the two read as one palette rather than a themed island.
    ========================================================================== */
 
 .hero {
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    background:
-        radial-gradient(120% 90% at 78% 18%, rgba(232, 45, 104, 0.22), transparent 58%),
-        radial-gradient(110% 80% at 12% 82%, rgba(255, 148, 26, 0.16), transparent 55%),
-        radial-gradient(90% 70% at 50% 0%, rgba(117, 69, 232, 0.5), transparent 62%),
-        linear-gradient(168deg, #153a9a 0%, #5429c7 46%, #24115e 100%);
-    color: var(--c-cream);
+    background: var(--c-cream);
+    color: var(--c-charcoal);
+    padding-top: calc(var(--nav-h) + clamp(1.25rem, 2.6vw, 2rem));
+    padding-bottom: clamp(1.75rem, 4vw, 3rem);
 }
 
-/* A fine grid gives the field structure without a visible pattern edge. */
+/* A single soft light source from the upper right, warm rather than blue.
+   Kept very low-contrast so it never competes with the interface. */
 .hero::before {
     content: '';
     position: absolute;
     inset: 0;
     z-index: 0;
-    background-image:
-        linear-gradient(rgba(247, 240, 223, 0.055) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(247, 240, 223, 0.055) 1px, transparent 1px);
-    background-size: 74px 74px;
-    mask-image: radial-gradient(ellipse 90% 70% at 50% 40%, #000 20%, transparent 78%);
-    -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 40%, #000 20%, transparent 78%);
+    background:
+        radial-gradient(60% 45% at 82% 4%, rgba(243, 201, 79, 0.24), transparent 62%),
+        radial-gradient(50% 40% at 6% 22%, rgba(255, 253, 247, 0.9), transparent 70%);
     pointer-events: none;
 }
 
+/* --- Frame --------------------------------------------------------------- */
+
 .hero__inner {
     position: relative;
-    z-index: 2;
-    display: grid;
-    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
-    align-items: center;
-    gap: clamp(1rem, 3vw, 3rem);
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.15rem, 2vw, 1.75rem);
     width: 100%;
     max-width: var(--shell-wide);
-    min-height: clamp(620px, 92svh, 900px);
     margin-inline: auto;
-    padding: clamp(7rem, 12vh, 9rem) var(--gutter) clamp(3rem, 6vh, 5rem);
+    padding-inline: var(--gutter);
 }
 
-/* --- Type column --------------------------------------------------------- */
+/* --- Type block ---------------------------------------------------------- */
 
 .hero__col {
-    position: relative;
-    z-index: 3;
-    max-width: 40rem;
+    max-width: 46rem;
 }
 
 .hero__eyebrow {
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
-    margin-bottom: clamp(1rem, 2vw, 1.6rem);
+    gap: 0.5rem;
+    margin: 0 0 clamp(0.65rem, 1.1vw, 0.95rem);
     font-family: var(--font-mono);
     font-size: var(--t-xs);
-    letter-spacing: 0.18em;
+    font-weight: 600;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--c-golden);
+    color: #7a6a2f;
 }
 
 .hero__eyebrow::before {
     content: '';
-    width: 1.6rem;
-    height: 2px;
-    background: var(--c-orange);
+    width: 22px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.55;
 }
 
-/* The wordmark is set huge but tracked in, so it reads as a mark rather than
-   a word in a sentence. */
-.hero__wordmark {
-    display: block;
-    margin: 0 0 clamp(0.6rem, 1.4vw, 1.1rem);
-    font-family: var(--font-display);
-    font-size: clamp(2.6rem, 7.4vw, 5.6rem);
-    font-weight: 700;
-    line-height: 0.9;
-    letter-spacing: -0.045em;
-    color: var(--c-cream);
-}
-
-.hero__tagline {
-    display: block;
-    margin-bottom: clamp(1.2rem, 2.4vw, 2rem);
-    font-family: var(--font-mono);
-    font-size: clamp(0.7rem, 1.3vw, 0.9rem);
-    font-weight: 500;
-    letter-spacing: 0.42em;
-    text-transform: uppercase;
-    color: rgba(247, 240, 223, 0.72);
-}
-
-/* The headline carries the gradient. Warm tones on the dark field keep the
-   contrast above 4.5:1 for the golden stops and above 3:1 at the magenta. */
 .hero__title {
-    margin: 0 0 clamp(1.1rem, 2.2vw, 1.7rem);
+    margin: 0 0 clamp(0.75rem, 1.2vw, 1.05rem);
     font-family: var(--font-display);
-    font-size: clamp(1.9rem, 4.4vw, 3.5rem);
+    font-size: clamp(2rem, 3.7vw, 3.25rem);
     font-weight: 600;
-    line-height: 1.04;
-    letter-spacing: -0.032em;
-    color: var(--c-cream);
+    line-height: 1.06;
+    letter-spacing: -0.035em;
     text-wrap: balance;
+    color: var(--c-charcoal);
 }
 
+/* The gold accent marks the promise, not a random word: what the system is
+   for is the phrase that earns the colour. */
 .hero__title em {
     font-style: normal;
-    background: linear-gradient(96deg, var(--c-golden) 0%, var(--c-orange) 52%, var(--c-magenta) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: transparent;
+    color: var(--c-charcoal);
+    background-image: linear-gradient(180deg, transparent 62%, rgba(243, 201, 79, 0.75) 62%);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
 }
 
 .hero__lead {
-    max-width: 34rem;
-    margin: 0 0 clamp(1.6rem, 3vw, 2.4rem);
-    font-size: clamp(1rem, 1.5vw, 1.15rem);
-    line-height: 1.62;
-    color: rgba(247, 240, 223, 0.84);
+    margin: 0 0 clamp(1.05rem, 1.7vw, 1.45rem);
+    max-width: 40rem;
+    font-size: clamp(0.98rem, 1.15vw, 1.1rem);
+    line-height: 1.65;
+    color: #4a4a42;
 }
 
 .hero__cta {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.8rem;
-    align-items: center;
+    gap: 0.7rem;
 }
 
-.hero__cta .btn--primary {
-    background: var(--c-golden);
-    color: var(--c-charcoal);
-    border-color: transparent;
-}
+/* --- Demonstration ------------------------------------------------------- */
 
-.hero__cta .btn--primary:hover {
-    background: var(--c-orange);
-}
-
-.hero__cta .btn--ghost {
-    color: var(--c-cream);
-    border-color: rgba(247, 240, 223, 0.34);
-}
-
-.hero__cta .btn--ghost:hover {
-    border-color: var(--c-cream);
-    background: rgba(247, 240, 223, 0.08);
-}
-
-/* --- Object column ------------------------------------------------------- */
-
-.hero__object {
+.hero__demo {
     position: relative;
-    z-index: 2;
-    display: grid;
-    place-items: center;
-    min-height: clamp(340px, 52vh, 560px);
-}
-
-#hero-sculpture {
-    position: relative;
-    width: min(100%, 620px);
-    aspect-ratio: 1 / 1;
-}
-
-[data-sculpture-canvas] {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-}
-
-/* The static composition: the Intelligence Core at rest — an H monogram in a
-   neural field. It is visible until WebGL takes over, and it is what
-   reduced-motion users and low-power devices see permanently. */
-[data-sculpture-fallback] {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    opacity: 1;
-    transition: opacity 0.9s ease;
-}
-
-#hero-sculpture.has-webgl [data-sculpture-fallback] {
-    opacity: 0;
-    pointer-events: none;
-}
-
-[data-sculpture-fallback] svg {
     width: 100%;
-    height: 100%;
-    overflow: visible;
 }
 
-/* The neural field breathes very slowly so the still composition is not
-   dead, but nothing travels or rotates — it must read as composed, not
-   animated. Reduced motion stops even this. */
-.sculpt-net {
-    animation: sculpt-breathe 9s ease-in-out infinite;
+/* The component is wide by nature — an eight-node graph plus a stage panel
+   does not survive being squeezed into a column. It is given the full shell
+   width, which is the point of the layout change. */
+.hero__demo .rga {
+    width: 100%;
 }
 
-.sculpt-agents circle {
-    animation: sculpt-node 5.5s ease-in-out infinite;
-}
-.sculpt-agents circle:nth-child(2) { animation-delay: 0.9s; }
-.sculpt-agents circle:nth-child(3) { animation-delay: 1.8s; }
-.sculpt-agents circle:nth-child(4) { animation-delay: 2.7s; }
-.sculpt-agents circle:nth-child(5) { animation-delay: 3.6s; }
-.sculpt-agents circle:nth-child(6) { animation-delay: 4.5s; }
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
 
-.sculpt-h {
-    animation: sculpt-float 11s ease-in-out infinite;
-    transform-origin: 200px 200px;
-}
+@media (max-width: 720px) {
+    .hero {
+        padding-top: calc(var(--nav-h) + 1.4rem);
+    }
 
-@keyframes sculpt-breathe {
-    0%, 100% { opacity: 0.38; }
-    50% { opacity: 0.62; }
-}
+    .hero__title {
+        font-size: clamp(1.85rem, 8.4vw, 2.5rem);
+        letter-spacing: -0.028em;
+    }
 
-@keyframes sculpt-node {
-    0%, 100% { opacity: 0.65; }
-    50% { opacity: 1; }
-}
+    .hero__cta {
+        gap: 0.55rem;
+    }
 
-@keyframes sculpt-float {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    50% { transform: translateY(-5px) rotate(0.6deg); }
-}
-
-/* No canvas and no motion: hold the composition completely still. */
-#hero-sculpture.is-static .sculpt-net,
-#hero-sculpture.is-static .sculpt-agents circle,
-#hero-sculpture.is-static .sculpt-h {
-    animation: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .sculpt-net,
-    .sculpt-agents circle,
-    .sculpt-h {
-        animation: none;
+    .hero__cta .btn {
+        flex: 1 1 auto;
+        justify-content: center;
     }
 }
 
-/* --- Scroll cue ---------------------------------------------------------- */
-
-.hero__scroll {
-    position: absolute;
-    left: 50%;
-    bottom: clamp(1rem, 3vh, 2.2rem);
-    z-index: 4;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    transform: translateX(-50%);
-    font-family: var(--font-mono);
-    font-size: var(--t-xs);
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: rgba(247, 240, 223, 0.6);
-}
-
-.hero__scroll::after {
-    content: '';
-    width: 1px;
-    height: 2.4rem;
-    background: linear-gradient(180deg, rgba(247, 240, 223, 0.55), transparent);
-    animation: scroll-cue 2.6s ease-in-out infinite;
-}
-
-@keyframes scroll-cue {
-    0%, 100% { transform: scaleY(0.4); opacity: 0.4; }
-    50% { transform: scaleY(1); opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .hero__scroll::after { animation: none; }
-}
-
-/* --- Responsive ---------------------------------------------------------- */
-
-@media (max-width: 1024px) {
-    .hero__inner {
-        grid-template-columns: 1fr;
-        gap: clamp(1rem, 4vw, 2rem);
-        min-height: 0;
-        padding-top: clamp(6.5rem, 10vh, 8rem);
-        padding-bottom: clamp(3rem, 7vh, 5rem);
-    }
-    .hero__col { max-width: 46rem; order: 1; }
-    .hero__object { order: 2; min-height: clamp(280px, 42vh, 400px); }
-    #hero-sculpture { width: min(100%, 420px); }
-    .hero__scroll { display: none; }
-}
-
-@media (max-width: 640px) {
-    .hero__wordmark { font-size: clamp(2.4rem, 11vw, 3.4rem); }
-    .hero__tagline { letter-spacing: 0.3em; }
-    .hero__cta .btn { width: 100%; justify-content: center; }
-    .hero__object { min-height: clamp(240px, 36vh, 320px); }
-    #hero-sculpture { width: min(100%, 300px); }
-}
-
-/* --- Dark theme ---------------------------------------------------------
-   The hero is already dark by design, so it only deepens. */
+/* ==========================================================================
+   DARK THEME
+   The cream field inverts to the site's dark surface. The demonstration keeps
+   its own light interface in both themes — it is a product screenshot, and
+   inverting a product UI would misrepresent it.
+   ========================================================================== */
 
 .dark .hero {
+    background: #151510;
+    color: var(--c-cream);
+}
+
+.dark .hero::before {
     background:
-        radial-gradient(120% 90% at 78% 18%, rgba(232, 45, 104, 0.18), transparent 58%),
-        radial-gradient(110% 80% at 12% 82%, rgba(255, 148, 26, 0.12), transparent 55%),
-        radial-gradient(90% 70% at 50% 0%, rgba(84, 41, 199, 0.34), transparent 62%),
-        linear-gradient(168deg, #0c1f52 0%, #2a1165 46%, #0b0d0b 100%);
+        radial-gradient(60% 45% at 82% 4%, rgba(243, 201, 79, 0.1), transparent 62%),
+        radial-gradient(50% 40% at 6% 22%, rgba(247, 240, 223, 0.04), transparent 70%);
+}
+
+.dark .hero__eyebrow {
+    color: var(--c-golden);
+}
+
+.dark .hero__title {
+    color: var(--c-cream);
+}
+
+.dark .hero__title em {
+    color: var(--c-cream);
+    background-image: linear-gradient(180deg, transparent 62%, rgba(243, 201, 79, 0.42) 62%);
+}
+
+.dark .hero__lead {
+    color: #b9b6ac;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero *,
+    .hero *::before,
+    .hero *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+    }
 }
 
 /* ==========================================================================
