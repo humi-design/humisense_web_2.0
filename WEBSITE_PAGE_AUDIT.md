@@ -257,4 +257,33 @@ Measured across the whole site:
 | Homepage HTML hash | unchanged |
 | Homepage pixels vs `origin/main` | 0.0255% differ (below the 0.06% run-to-run noise) |
 
+### Indexing-safety check (the site is already indexed)
+
+Because the live site is already indexed, the constraint is not "is it
+crawlable" but "does anything that is already indexed change". Everything was
+compared against `origin/main` served on a second port, so the comparison is
+old code against new code rather than against a memory of the old design.
+
+Unchanged, 24 pages compared: title, meta description, canonical, robots, H1,
+JSON-LD. Unchanged: the sitemap URL set (60 URLs), robots.txt, the route table.
+
+This check found a real defect that the earlier sweep missed. Two interactive
+patterns moved body text out of the HTML and rebuilt it in JavaScript:
+
+- the service stepper stored each stage's explanation in a `data-text`
+  attribute and rendered it only on click, so service pages lost 73-92 words
+  for any client that does not run scripts;
+- the product explorer emptied its detail panel and refilled it from a hidden
+  data block, so `/products` lost 63 words.
+
+Both now render their content as markup: the stepper toggles `hidden` between
+panels that are all present, and each product entry carries its description in
+the list. Re-measured across all 60 sitemap URLs: no page lost content, 35
+gained. The only text difference anywhere is the course module numbers, which
+now render `01`-`09` instead of `1`-`9`.
+
+The lesson worth keeping: an accordion or stepper that is correct on screen can
+still be wrong for a crawler. Content must exist in the document before any
+script runs.
+
 (Each batch is updated with measured results as it completes.)
