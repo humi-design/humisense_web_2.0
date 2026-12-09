@@ -4,6 +4,72 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/seo-pages.css') }}">
 {% endblock %}
 
+{# ---------------------------------------------------------------------------
+   Interface previews. Each one illustrates the shape of the job the product
+   does, drawn from the product's own feature list. Every preview carries a
+   visible note that it is illustrative — none of these is a live system.
+   --------------------------------------------------------------------------- #}
+
+{% macro preview_frame(name, body) %}
+<figure class="neno-preview">
+    <div class="neno-preview__bar" aria-hidden="true">
+        <span class="neno-preview__dot"></span>
+        <span class="neno-preview__dot"></span>
+        <span class="neno-preview__dot"></span>
+        <span class="neno-preview__name">{{ name }}</span>
+    </div>
+    <div class="neno-preview__body">{{ body }}</div>
+    <p class="neno-preview__note">
+        Illustrative interface. This shows the shape of the product's task, not a
+        recording of a live system.
+    </p>
+</figure>
+{% endmacro %}
+
+{% macro preview_chat() %}
+<div class="neno-chat">
+    <div class="neno-chat__bubble neno-chat__bubble--in">
+        <span class="neno-chat__who">Customer</span>
+        What is the lead time on the 40mm fittings?
+    </div>
+    <div class="neno-chat__bubble neno-chat__bubble--out">
+        <span class="neno-chat__who">Assistant · grounded in your catalogue</span>
+        Standard lead time is 6 working days. Two lines are in stock now.
+    </div>
+    <div class="neno-chat__bubble neno-chat__bubble--in">
+        <span class="neno-chat__who">Customer</span>
+        Can you send a quote for 200 units?
+    </div>
+    <div class="neno-chat__bubble neno-chat__bubble--out">
+        <span class="neno-chat__who">Assistant · routed to your endpoint</span>
+        Quote request created. A person will confirm pricing.
+    </div>
+</div>
+{% endmacro %}
+
+{% macro preview_flow(stages) %}
+<div class="neno-chat">
+    {% for s in stages %}
+    <div class="neno-chat__bubble {{ 'neno-chat__bubble--out' if loop.index0 % 2 else 'neno-chat__bubble--in' }}">
+        <span class="neno-chat__who">Step {{ '%02d' % loop.index }}</span>
+        {{ s }}
+    </div>
+    {% endfor %}
+</div>
+<div class="neno-pipe">
+    <span class="neno-pipe__stage neno-pipe__stage--done">Received</span>
+    <span class="neno-pipe__arrow">→</span>
+    <span class="neno-pipe__stage neno-pipe__stage--done">Processed</span>
+    <span class="neno-pipe__arrow">→</span>
+    <span class="neno-pipe__stage">Review</span>
+</div>
+{% endmacro %}
+
+{% macro preview_code(code) %}
+<pre style="margin:0;font-family:var(--font-mono);font-size:0.72rem;line-height:1.65;
+            color:var(--ink-soft);white-space:pre-wrap;word-break:break-word;">{{ code }}</pre>
+{% endmacro %}
+
 {% block content %}
 {% from 'components/page_hero.html' import page_hero %}
 {{ page_hero(
@@ -16,40 +82,66 @@
     breadcrumbs=[{'label': 'Products'}]
 ) }}
 
-<section class="section env env--paper" id="product-list">
+<section class="neno-section env env--paper" id="product-list">
     <div class="section-container">
-        <div class="pg-head">
-            <p class="pg-eyebrow">The catalogue</p>
-            <h2>Six products, three honest stages</h2>
-            <p>Two are in use with clients today. Two are prototypes we build against
-               real requirements. Two are in development. Each card states which.</p>
+        <div class="neno-head">
+            <p class="neno-eyebrow">The catalogue</p>
+            <h2 class="neno-title">Six products, three honest stages</h2>
+            <p class="neno-lead">
+                Two are in use with clients today. Two are prototypes we build against
+                real requirements. Two are in development. Each card states which.
+            </p>
         </div>
 
-        <div class="product-grid">
+        <div class="neno-rows">
             {% for product in products %}
             {% set stage = product.stage | default('prototype') %}
-            <article class="product-card" data-reveal data-reveal-delay="{{ loop.index0 % 3 + 1 }}">
-                <span class="product-card__badge {{ 'product-card__badge--live' if stage == 'live' else 'product-card__badge--proto' }}">
-                    {% if stage == 'live' %}Available
-                    {% elif stage == 'development' %}In development
-                    {% else %}Prototype{% endif %}
-                </span>
-                <h3 style="font-size:1.2rem;letter-spacing:-0.02em;margin:0;">{{ product.name }}</h3>
-                <p style="font-size:var(--t-sm);color:var(--ink-mute);margin:0;">{{ product.tagline }}</p>
-                <p style="font-size:var(--t-sm);color:var(--ink-soft);margin:0;">{{ product.short_description or product.description }}</p>
+            <article class="neno-row {{ 'neno-row--flip' if loop.index0 % 2 else '' }}"
+                     data-neno-reveal>
+                <div class="neno-row__text">
+                    <span class="neno-row__eyebrow">{{ product.category }}</span>
+                    <h3 class="neno-row__title">{{ product.name }}</h3>
 
-                <ul class="seo-list" style="margin:0.5rem 0 0;">
-                    {% for feature in product.features[:4] %}<li>{{ feature }}</li>{% endfor %}
-                </ul>
+                    <div class="neno-tag-row" style="margin-bottom:var(--sp-4);">
+                        <span class="neno-tag {{ 'neno-tag--live' if stage == 'live' else '' }}">
+                            {% if stage == 'live' %}Available
+                            {% elif stage == 'development' %}In development
+                            {% else %}Prototype{% endif %}
+                        </span>
+                    </div>
 
-                <div class="product-card__foot">
-                    <span class="pill">{{ product.category }}</span>
-                    <a class="link-arrow" href="{{ url_for('product_detail', product_id=product.id) }}">
+                    <p class="neno-row__body" style="font-weight:600;color:var(--ink);">
+                        {{ product.tagline }}
+                    </p>
+                    <p class="neno-row__body">{{ product.short_description or product.description }}</p>
+                    <p class="neno-row__body">{{ product.description }}</p>
+
+                    <ul class="neno-spec" style="margin-bottom:var(--sp-5);">
+                        {% for feature in product.features[:4] %}
+                        <li class="neno-spec__row">
+                            <span class="neno-spec__idx">{{ '%02d' % loop.index }}</span>
+                            <p class="neno-spec__text">{{ feature }}</p>
+                        </li>
+                        {% endfor %}
+                    </ul>
+
+                    <a class="neno-row__link" href="{{ url_for('product_detail', product_id=product.id) }}">
                         Details
-                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24"
-                             fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                              stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                     </a>
+                </div>
+
+                <div class="neno-row__visual">
+                    {% if product.id == 'voice-api' and product.api_example %}
+                        {{ preview_frame(product.name, preview_code(product.api_example.code)) }}
+                    {% elif product.id == 'sentinel-chat' %}
+                        {{ preview_frame(product.name, preview_chat()) }}
+                    {% else %}
+                        {{ preview_frame(product.name,
+                             preview_flow(product.use_cases | map(attribute='title') | list)) }}
+                    {% endif %}
                 </div>
             </article>
             {% endfor %}
@@ -113,36 +205,40 @@
     </div>
 </section>
 
-<section class="section env env--deepblue" style="border-top:1px solid var(--line);">
+<section class="neno-section env env--deepblue">
     <div class="section-container">
-        <div class="section-head" data-reveal>
-            <p class="eyebrow">How products are delivered</p>
-            <h2>Products plus implementation</h2>
-            <p class="lede">
+        <div class="neno-head">
+            <p class="neno-eyebrow">How products are delivered</p>
+            <h2 class="neno-title">Products plus implementation</h2>
+            <p class="neno-lead">
                 A product on its own rarely changes an operational process. The value comes
                 from the integration work around it, and that is what we do.
             </p>
         </div>
 
-        <div class="seo-cards">
-            <div class="seo-card" data-reveal>
-                <h3>Deployment options</h3>
-                <p>Processing can run in your own cloud account, on your infrastructure or in
-                   an agreed hosted environment, depending on your data obligations.</p>
+        <div class="neno-deliverables">
+            <div class="neno-deliverable">
+                <span class="neno-deliverable__idx">01</span>
+                <h3 class="neno-deliverable__title">Deployment options</h3>
+                <p class="neno-deliverable__text">Processing can run in your own cloud account,
+                   on your infrastructure or in an agreed hosted environment, depending on your
+                   data obligations.</p>
             </div>
-            <div class="seo-card" data-reveal data-reveal-delay="1">
-                <h3>Data handling</h3>
-                <p>Retention, deletion and access rules are agreed during design. We do not
-                   claim certifications we have not obtained.</p>
+            <div class="neno-deliverable">
+                <span class="neno-deliverable__idx">02</span>
+                <h3 class="neno-deliverable__title">Data handling</h3>
+                <p class="neno-deliverable__text">Retention, deletion and access rules are
+                   agreed during design. We do not claim certifications we have not obtained.</p>
             </div>
-            <div class="seo-card" data-reveal data-reveal-delay="2">
-                <h3>Operational handover</h3>
-                <p>Documentation, monitoring and a defined review process are part of
-                   delivery, so your team can run the system without us.</p>
+            <div class="neno-deliverable">
+                <span class="neno-deliverable__idx">03</span>
+                <h3 class="neno-deliverable__title">Operational handover</h3>
+                <p class="neno-deliverable__text">Documentation, monitoring and a defined review
+                   process are part of delivery, so your team can run the system without us.</p>
             </div>
         </div>
 
-        <div class="seo-crosslinks">
+        <div class="seo-crosslinks" style="margin-top:var(--sp-8);">
             <h2>Looking for implementation rather than a product?</h2>
             <p>Most of our work is building automation around existing systems rather than
                adopting a new platform.</p>
@@ -156,17 +252,19 @@
     </div>
 </section>
 
-<section class="section cta-section env env--magenta">
-    <div class="cta-bg"><div class="cta-gradient"></div></div>
-    <div class="cta-content">
-        <h2 class="cta-title">Want to see one of these working?</h2>
-        <p class="cta-subtitle">
-            We will walk through what exists today and what does not. No demo of anything
-            that is not built.
-        </p>
-        <div class="cta-buttons">
-            <a href="{{ url_for('contact') }}" class="btn btn--primary btn--lg" data-cta="products-footer">Talk to us</a>
-            <a href="{{ url_for('services') }}" class="btn btn--ghost btn--lg">All services</a>
+<section class="neno-cta">
+    <div class="section-container">
+        <div class="neno-cta__inner">
+            <div>
+                <h2 class="neno-cta__title">Want to see one of these working?</h2>
+                <p class="neno-cta__text">We will walk through what exists today and what does
+                   not. No demo of anything that is not built.</p>
+            </div>
+            <div class="neno-cta__actions">
+                <a href="{{ url_for('contact') }}" class="btn btn--primary btn--lg"
+                   data-cta="products-footer">Talk to us</a>
+                <a href="{{ url_for('services') }}" class="btn btn--ghost btn--lg">All services</a>
+            </div>
         </div>
     </div>
 </section>

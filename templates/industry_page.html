@@ -17,7 +17,7 @@
     items=(industry.challenges or [])[:6]
 ) }}
 
-<section class="section">
+<section class="neno-section">
     <div class="section-container">
         <div class="seo-layout">
             <article class="seo-main">
@@ -26,49 +26,97 @@
                     <p>{{ industry.answer }}</p>
                 </div>
 
-                <h2>Where the manual work sits</h2>
-                <ul class="seo-list">
-                    {% for challenge in industry.challenges %}<li>{{ challenge }}</li>{% endfor %}
-                </ul>
-
-                <h2>What we automate</h2>
-                <div class="seo-cards">
-                    {% for solution in industry.solutions %}
-                    <div class="seo-card">
-                        <h3>{{ solution.title }}</h3>
-                        <p>{{ solution.text }}</p>
+                <div class="neno-spine">
+                    <div class="neno-spine__rail">
+                        <span class="neno-spine__index">01</span>
+                        <p class="neno-spine__label">The manual work</p>
                     </div>
-                    {% endfor %}
+                    <div class="neno-spine__body">
+                        <h2>Where the manual work sits</h2>
+                        <ul class="seo-list">
+                            {% for challenge in industry.challenges %}<li>{{ challenge }}</li>{% endfor %}
+                        </ul>
+                    </div>
                 </div>
 
-                <h2>Capabilities in this sector</h2>
-                <ul class="seo-grid-list">
-                    {% for capability in industry.capabilities %}<li>{{ capability }}</li>{% endfor %}
-                </ul>
-
-                <h2>What changes in practice</h2>
-                <ul class="seo-list">
-                    {% for outcome in industry.outcomes %}<li>{{ outcome }}</li>{% endfor %}
-                </ul>
-
-                <h2>Relevant services</h2>
-                <ul class="seo-inline-links">
-                    {% for label, url in industry.related_services %}
-                    <li><a href="{{ url }}">{{ label }}</a></li>
-                    {% endfor %}
-                </ul>
-
-                <h2>Frequently asked questions</h2>
-                <div class="faq-list">
-                    {% for faq in industry.faqs %}
-                    <div class="faq-item">
-                        <button class="faq-question" type="button">
-                            <span class="faq-question-text">{{ faq.q }}</span>
-                            <svg class="faq-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-                        </button>
-                        <div class="faq-answer"><div class="faq-answer-content">{{ faq.a }}</div></div>
+                <div class="neno-spine">
+                    <div class="neno-spine__rail">
+                        <span class="neno-spine__index">02</span>
+                        <p class="neno-spine__label">What we automate</p>
                     </div>
-                    {% endfor %}
+                    <div class="neno-spine__body">
+                        <h2>What we automate</h2>
+                        <div class="seo-cards">
+                            {% for solution in industry.solutions %}
+                            <div class="seo-card">
+                                <h3>{{ solution.title }}</h3>
+                                <p>{{ solution.text }}</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="neno-spine">
+                    <div class="neno-spine__rail">
+                        <span class="neno-spine__index">03</span>
+                        <p class="neno-spine__label">Capabilities</p>
+                    </div>
+                    <div class="neno-spine__body">
+                        <h2>Capabilities in this sector</h2>
+                        <ul class="seo-grid-list">
+                            {% for capability in industry.capabilities %}<li>{{ capability }}</li>{% endfor %}
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="neno-spine">
+                    <div class="neno-spine__rail">
+                        <span class="neno-spine__index">04</span>
+                        <p class="neno-spine__label">What changes</p>
+                    </div>
+                    <div class="neno-spine__body">
+                        <h2>What changes in practice</h2>
+                        <ul class="seo-list">
+                            {% for outcome in industry.outcomes %}<li>{{ outcome }}</li>{% endfor %}
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="neno-spine">
+                    <div class="neno-spine__rail">
+                        <span class="neno-spine__index">05</span>
+                        <p class="neno-spine__label">Services</p>
+                    </div>
+                    <div class="neno-spine__body">
+                        <h2>Relevant services</h2>
+                        <ul class="seo-inline-links">
+                            {% for label, url in industry.related_services %}
+                            <li><a href="{{ url }}">{{ label }}</a></li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="neno-spine">
+                    <div class="neno-spine__rail">
+                        <span class="neno-spine__index">06</span>
+                        <p class="neno-spine__label">Questions</p>
+                    </div>
+                    <div class="neno-spine__body">
+                        <h2>Frequently asked questions</h2>
+                        <div class="faq-list">
+                            {% for faq in industry.faqs %}
+                            <div class="faq-item">
+                                <button class="faq-question" type="button">
+                                    <span class="faq-question-text">{{ faq.q }}</span>
+                                    <svg class="faq-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                                </button>
+                                <div class="faq-answer"><div class="faq-answer-content">{{ faq.a }}</div></div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
                 </div>
             </article>
 
@@ -100,13 +148,16 @@
     </div>
 </section>
 
-<section class="cta-section">
-    <div class="cta-bg"><div class="cta-gradient"></div></div>
-    <div class="cta-content">
-        <h2 class="cta-title">Start with <span class="gradient-text">one process</span></h2>
-        <p class="cta-subtitle">We scope a single, measurable improvement before anything else.</p>
-        <div class="cta-buttons">
-            <a href="{{ url_for('contact') }}" class="btn btn-primary btn-lg" data-cta="industry-footer">Request a consultation</a>
+<section class="neno-cta">
+    <div class="section-container">
+        <div class="neno-cta__inner">
+            <div>
+                <h2 class="neno-cta__title">Start with one process</h2>
+                <p class="neno-cta__text">We scope a single, measurable improvement before anything else.</p>
+            </div>
+            <div class="neno-cta__actions">
+                <a href="{{ url_for('contact') }}" class="btn btn--primary btn--lg" data-cta="industry-footer">Request a consultation</a>
+            </div>
         </div>
     </div>
 </section>

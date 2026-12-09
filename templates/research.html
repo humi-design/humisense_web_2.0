@@ -56,26 +56,18 @@
 <!-- Research Areas -->
 <section class="section env env--paper">
     <div class="section-container">
-        <div class="section-header" data-animate>
-            <span class="section-label">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/>
-                    <path d="M5.52 16h12.96"/>
-                </svg>
-                Research Areas
-            </span>
-            <h2 class="section-title">Our Focus Areas</h2>
-            <p class="section-subtitle">
-                Exploring the frontiers of AI across multiple disciplines.
-            </p>
+        <div class="neno-head">
+            <p class="neno-eyebrow">Research areas</p>
+            <h2 class="neno-title">Our Focus Areas</h2>
+            <p class="neno-lead">Exploring the frontiers of AI across multiple disciplines.</p>
         </div>
         
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-lg stagger-children">
+        <div class="neno-deliverables">
             {% for area in research_areas %}
-            <div class="card">
-                <div class="index-label mb-md">{{ '%02d' % loop.index }}</div>
-                <h3 class="text-lg font-semibold mb-sm">{{ area.name }}</h3>
-                <p class="text-sm text-secondary">{{ area.description }}</p>
+            <div class="neno-deliverable" data-neno-reveal>
+                <span class="neno-deliverable__idx">{{ '%02d' % loop.index }}</span>
+                <h3 class="neno-deliverable__title">{{ area.name }}</h3>
+                <p class="neno-deliverable__text">{{ area.description }}</p>
             </div>
             {% endfor %}
         </div>
@@ -85,17 +77,10 @@
 <!-- Working notes -->
 <section class="section env env--deepblue">
     <div class="section-container">
-        <div class="section-header" data-animate>
-            <span class="section-label">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
-                </svg>
-                Working notes
-            </span>
-            <h2 class="section-title">What we are currently investigating</h2>
-            <p class="section-subtitle">
-                Open questions from live delivery work. Status, not a publication record.
-            </p>
+        <div class="neno-head">
+            <p class="neno-eyebrow">Working notes</p>
+            <h2 class="neno-title">What we are currently investigating</h2>
+            <p class="neno-lead">Open questions from live delivery work. Status, not a publication record.</p>
         </div>
 
         {# Filter by research area. The areas are the ones the team actually
@@ -170,34 +155,36 @@
 <!-- How we run an enquiry -->
 <section class="section env env--cream">
     <div class="section-container">
-        <div class="section-header" data-animate>
-            <span class="section-label">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-                </svg>
-                Method
-            </span>
-            <h2 class="section-title">How an open question gets closed</h2>
-            <p class="section-subtitle">
-                The same loop runs on client delivery and on the notes above.
-            </p>
+        <div class="neno-head">
+            <p class="neno-eyebrow">Method</p>
+            <h2 class="neno-title">How an open question gets closed</h2>
+            <p class="neno-lead">The same loop runs on client delivery and on the notes above.</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-xl stagger-children">
-            <div class="card">
-                <div class="text-sm font-semibold text-accent-primary mb-md">Step one</div>
-                <h3 class="text-lg font-semibold mb-sm">State the failure mode</h3>
-                <p class="text-sm text-secondary">Name what goes wrong in production — an extraction that silently returns the wrong unit, an agent that stalls mid-task. A question without a failure mode is not yet a question.</p>
+        <div class="neno-steps">
+            <div class="neno-step" data-neno-reveal>
+                <span class="neno-step__idx">01</span>
+                <div>
+                    <p class="neno-step__kicker">Step one</p>
+                    <h3 class="neno-step__title">State the failure mode</h3>
+                    <p class="neno-step__text">Name what goes wrong in production — an extraction that silently returns the wrong unit, an agent that stalls mid-task. A question without a failure mode is not yet a question.</p>
+                </div>
             </div>
-            <div class="card">
-                <div class="text-sm font-semibold text-accent-secondary mb-md">Step two</div>
-                <h3 class="text-lg font-semibold mb-sm">Build the smallest test</h3>
-                <p class="text-sm text-secondary">A set of real documents or traces, a scoring rule, and a baseline. If we cannot measure the difference between two approaches, we do not claim one is better.</p>
+            <div class="neno-step" data-neno-reveal>
+                <span class="neno-step__idx">02</span>
+                <div>
+                    <p class="neno-step__kicker">Step two</p>
+                    <h3 class="neno-step__title">Build the smallest test</h3>
+                    <p class="neno-step__text">A set of real documents or traces, a scoring rule, and a baseline. If we cannot measure the difference between two approaches, we do not claim one is better.</p>
+                </div>
             </div>
-            <div class="card">
-                <div class="text-sm font-semibold text-accent-cyan mb-md">Step three</div>
-                <h3 class="text-lg font-semibold mb-sm">Publish the limits</h3>
-                <p class="text-sm text-secondary">Write up what the result does not cover. Most of the value is in the boundary: the input types, volumes and edge cases where the approach stops holding.</p>
+            <div class="neno-step" data-neno-reveal>
+                <span class="neno-step__idx">03</span>
+                <div>
+                    <p class="neno-step__kicker">Step three</p>
+                    <h3 class="neno-step__title">Publish the limits</h3>
+                    <p class="neno-step__text">Write up what the result does not cover. Most of the value is in the boundary: the input types, volumes and edge cases where the approach stops holding.</p>
+                </div>
             </div>
         </div>
     </div>
@@ -206,17 +193,19 @@
 <!-- Collaborate -->
 <section class="section env env--paper">
     <div class="section-container">
-        <div class="card p-4xl text-center" data-animate>
-            <span class="hero-tagline">Collaboration</span>
-            <h2 class="text-4xl font-bold mt-md mb-lg">Bring us a problem you have not solved</h2>
-            <p class="text-lg text-secondary max-w-2xl mx-auto mb-2xl">
-                If you are working on document extraction, agent reliability or evaluation and
-                want a second implementation to compare against, tell us what you have tried.
-                We will say plainly whether we can help.
-            </p>
-            <a href="{{ url_for('contact') }}" class="btn btn-primary btn-lg">
-                Start a conversation
-            </a>
+        <div class="neno-cta__inner" data-animate>
+            <div>
+                <p class="neno-eyebrow">Collaboration</p>
+                <h2 class="neno-cta__title">Bring us a problem you have not solved</h2>
+                <p class="neno-cta__text">
+                    If you are working on document extraction, agent reliability or evaluation and
+                    want a second implementation to compare against, tell us what you have tried.
+                    We will say plainly whether we can help.
+                </p>
+            </div>
+            <div class="neno-cta__actions">
+                <a href="{{ url_for('contact') }}" class="btn btn--primary btn--lg">Start a conversation</a>
+            </div>
         </div>
     </div>
 </section>

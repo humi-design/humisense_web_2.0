@@ -16,9 +16,18 @@
     breadcrumbs=[{'label': 'Blog'}]
 ) }}
 
-<section class="section">
+<section class="neno-section" id="article-list">
     <div class="section-container">
         {% set categories = articles | map(attribute='category') | unique | list %}
+        <div class="neno-head">
+            <p class="neno-eyebrow">{{ articles | length }} articles</p>
+            <h2 class="neno-title">Every implementation note</h2>
+            <p class="neno-lead">
+                Filter by topic, or read straight through. Each piece is written from
+                delivery work rather than from a template.
+            </p>
+        </div>
+
         <div data-pg-caps>
             <div class="pg-filter-bar" role="group" aria-label="Filter articles by topic">
                 <button type="button" class="pg-btn is-active" data-pg-filter="all" aria-pressed="true">All topics</button>
@@ -30,23 +39,35 @@
                 <span class="pg-filter-count" data-pg-count aria-live="polite"></span>
             </div>
 
-        <div class="seo-cards seo-cards--wide">
-            {% for article in articles %}
-            <article class="seo-card seo-card--article"
-                     data-pg-tags="{{ article.category | lower | replace(' ', '-') | replace('&', 'and') }}">
-                <span class="seo-card-category">{{ article.category }}</span>
-                <h2 class="seo-card-title"><a href="{{ url_for('blog_article', slug=article.slug) }}">{{ article.title }}</a></h2>
-                <p>{{ article.description }}</p>
-                <div class="seo-card-meta">
-                    <time datetime="{{ article.published }}">{{ article.published }}</time>
-                    <span>{{ article.reading_time }} min read</span>
-                </div>
-            </article>
-            {% endfor %}
-        </div>
+            {# Numbered index rows rather than cards. An article list is read by
+               scanning titles and dates down one edge; a grid of cards makes
+               that scan zig-zag. #}
+            <div class="neno-index-list">
+                {% for article in articles %}
+                <a class="neno-index-item" href="{{ url_for('blog_article', slug=article.slug) }}"
+                   data-pg-tags="{{ article.category | lower | replace(' ', '-') | replace('&', 'and') }}"
+                   data-neno-reveal>
+                    <span class="neno-index-item__num">{{ '%02d' % loop.index }}</span>
+                    <div class="neno-index-item__body">
+                        <span class="neno-article-cat">{{ article.category }}</span>
+                        <h2 class="neno-index-item__title">{{ article.title }}</h2>
+                        <p class="neno-index-item__text">{{ article.description }}</p>
+                        <div class="neno-tag-row" style="margin-top:var(--sp-3);">
+                            <time class="neno-tag" datetime="{{ article.published }}">{{ article.published }}</time>
+                            <span class="neno-tag">{{ article.reading_time }} min read</span>
+                        </div>
+                    </div>
+                    <span class="neno-index-item__go" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                             stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </span>
+                </a>
+                {% endfor %}
+            </div>
         </div>
 
-        <div class="seo-crosslinks">
+        <div class="seo-crosslinks" style="margin-top:var(--sp-10);">
             <h2>Explore the resource centre</h2>
             <ul class="seo-inline-links">
                 <li><a href="{{ url_for('resources') }}">Guides and frameworks</a></li>
