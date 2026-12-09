@@ -142,35 +142,46 @@ Fabrication guard: `Organization` schema carries only real details (Mumbai addre
 so the team section correctly renders nothing.
 
 
-## Home hero (3D sculpture)
+## Home hero (Restaurant Growth Agent)
 
-`static/js/hero-3d.js` is an IIFE that mounts into `#hero-sculpture`, using
-`[data-sculpture-canvas]` as the canvas host and `[data-sculpture-fallback]` as the
-static SVG. It must keep exporting `goStatic`, `dispose` and `resize`.
+The homepage hero is a working simulation of a system Humisense would ship, not a
+3D sculpture. The WebGL hero (`hero-3d.js`, `vendor/three.min.js`, the
+`{% block hero_scripts %}` loader) was removed in commit `a24370d`; the two JS
+files remain on disk unreferenced and can be deleted. Three.js is now requested
+on zero pages.
 
-Jinja gotcha that cost real debugging time: **never declare `{% block hero_scripts %}`
-inside `{% block content %}`**. Jinja renders a nested block both in place *and* where
-`base.html` calls it, so the loader runs twice — two canvases, two copies of Three.js,
-and a page error from the second scene reading a disposed buffer. The block belongs at
-top level in `templates/home.html`.
+Files, all homepage-only:
 
-The scene's render loop and the theme handler both write material properties. They
-disagree unless everything derives from the single `BASE` table in the scene; an
-earlier version had `frame()` resetting glass opacity to literals every frame, which
-silently discarded every theme adjustment.
+- `templates/components/restaurant_growth_agent.html` — 8 nodes, 8 panels, 7 wires
+- `static/css/restaurant-growth-agent.css` — every selector scoped under `.rga`
+- `static/js/restaurant-growth-agent.js` — the sequencer
+- `templates/components/home_hero.html` — headline/CTAs above, app below
+- `static/css/hero.css` — cream theme; the `.product-plate` block is shared with
+  the product pages and must stay
 
-Colour: the environment map must not be white-dominant. With near-mirror glass
-(roughness ≤0.07) white panels wash the brand tint out completely and bright pixels
-measure saturation 0.00. Coloured env panels + glass roughness ≈0.15 + exposure ≈0.80
-keeps hue (target: <6% of pixels below 0.15 saturation).
+Wiring lives in `templates/home.html`: stylesheet in `extra_head`, script in
+`extra_scripts`. Do not add the component to `base.html` — it is deliberately
+loaded on one page.
 
-Performance: measure with `renderer.info` before optimising. The PMREM environment and
-`MeshPhysicalMaterial` clearcoat dominate, not triangle count (~10.7k tris, 36 calls).
-SwiftShader/llvmpipe report WebGL but render at ~5fps, so both the loader in
-`templates/home.html` and `softwareRenderer()` in the scene detect them and serve the
-static composition without downloading Three.js. When testing the WebGL path locally,
-spoof a hardware GPU string in the Playwright harness — never in the site code.
+Invariants worth keeping:
 
-The static fallback is what reduced-motion, mobile and low-end visitors see
-permanently, so it must carry the full composition on its own. Check its contrast
-separately (target std ≥20 per channel, p5-to-p95 range ≥60).
+- `stage` is the single source of truth; Play/Step/Replay move that index and the
+  DOM is a projection of it. Do not add a parallel "current node" variable.
+- Two stages are gated on a human decision (combo approval, campaign approval).
+  Autoplay parks there and the log stops until a decision is made. That is what
+  makes "manager approval" a real step rather than a label.
+- Clicking a node while the run is live pauses it and pins the panel
+  (`pinned = true`). Without the pin the next auto-advance replaces the panel
+  mid-read and the approve/reject buttons are unreachable. `showPanel(node, true)`
+  forces a switch; the sequencer calls it unforced so the pin holds.
+- Connectors are drawn from measured node positions, so the diagram survives any
+  width instead of shearing against fixed coordinates.
+- The sequencer is timer-driven, not an animation loop. Keep it that way: the
+  site already runs a continuous rAF loop, and a second one doubles idle work.
+- Everything is labelled simulation — console header, WhatsApp panel, analytics
+  panel. Do not add figures that read as customer results.
+
+Panel titles are `h2` (they are siblings of the `h1`); making them `h3` creates a
+heading-level jump. Hero vertical rhythm is tuned so the app starts ~527px down,
+which keeps the workflow visible on an 800px laptop — check `fold.js`-style
+measurements before adding anything above it.
