@@ -209,6 +209,14 @@
     color: var(--env-ink-mute, var(--ink-mute));
 }
 
+.pg-prod-btn__desc {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: var(--t-xs);
+    line-height: 1.5;
+    color: var(--env-ink-mute, var(--ink-mute));
+}
+
 .pg-prod-stage {
     min-height: 22rem;
     display: flex;
@@ -542,7 +550,7 @@
     transition: width 320ms var(--ease-out);
 }
 
-.pg-step-detail {
+.pg-step-panel {
     padding: 1rem 1.1rem;
     border-radius: var(--r-md);
     border: 1px solid var(--env-line, var(--line));
@@ -550,7 +558,7 @@
     min-height: 6.5rem;
 }
 
-.pg-step-detail h3 {
+.pg-step-panel h3 {
     margin: 0 0 0.4rem;
     font-family: var(--font-display);
     font-size: var(--t-lg);
@@ -558,7 +566,7 @@
     color: var(--env-ink, var(--ink));
 }
 
-.pg-step-detail p {
+.pg-step-panel p {
     margin: 0;
     font-size: var(--t-sm);
     line-height: 1.65;

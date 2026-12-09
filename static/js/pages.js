@@ -354,46 +354,37 @@
 
     function initStepper(root) {
         var steps = root.querySelectorAll('[data-pg-step]');
-        var detail = root.querySelector('[data-pg-step-detail]');
+        var panels = root.querySelectorAll('[data-pg-step-panel]');
         var fill = root.querySelector('[data-pg-step-fill]');
-        if (!steps.length || !detail) { return; }
+        if (!steps.length || !panels.length) { return; }
 
-        function select(btn) {
-            Array.prototype.forEach.call(steps, function (s) {
-                s.setAttribute('aria-selected', s === btn ? 'true' : 'false');
+        function select(index) {
+            Array.prototype.forEach.call(steps, function (s, i) {
+                s.setAttribute('aria-selected', i === index ? 'true' : 'false');
+                s.tabIndex = i === index ? 0 : -1;
             });
-
-            var idx = Array.prototype.indexOf.call(steps, btn);
-            var title = btn.getAttribute('data-title');
-            var text = btn.getAttribute('data-text');
-
-            detail.innerHTML = '';
-            var h = document.createElement('h3');
-            h.textContent = title;
-            var p = document.createElement('p');
-            p.textContent = text;
-            detail.appendChild(h);
-            detail.appendChild(p);
-
+            Array.prototype.forEach.call(panels, function (p, i) {
+                p.hidden = i !== index;
+            });
             if (fill) {
-                fill.style.width = ((idx + 1) / steps.length * 100) + '%';
+                fill.style.width = ((index + 1) / steps.length * 100) + '%';
             }
         }
 
         Array.prototype.forEach.call(steps, function (btn, i) {
-            btn.addEventListener('click', function () { select(btn); });
+            btn.addEventListener('click', function () { select(i); });
             btn.addEventListener('keydown', function (e) {
                 var delta = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1
                           : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
                 if (!delta) { return; }
                 e.preventDefault();
-                var next = steps[(i + delta + steps.length) % steps.length];
-                next.focus();
+                var next = (i + delta + steps.length) % steps.length;
+                steps[next].focus();
                 select(next);
             });
         });
 
-        if (steps[0]) { select(steps[0]); }
+        select(0);
     }
 
     /* ---------------------------------------------------------------------

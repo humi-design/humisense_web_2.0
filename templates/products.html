@@ -85,6 +85,7 @@
                             <span>
                                 <span class="pg-prod-btn__name">{{ product.name }}</span>
                                 <span class="pg-prod-btn__meta">{{ product.category }}</span>
+                                <span class="pg-prod-btn__desc">{{ product.description }}</span>
                             </span>
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
                                  fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -104,7 +105,8 @@
                 {% for product in products %}
                 <span data-pg-data="{{ product.id }}"
                       data-name="{{ product.name }}"
-                      data-stage="{{ product.stage }}"></span>
+                      data-stage="{{ product.stage }}"
+                      data-description="{{ product.description }}"></span>
                 {% endfor %}
             </div>
         </div>

@@ -45,8 +45,6 @@
                         <li style="display:contents">
                             <button type="button" class="pg-step" role="tab"
                                     data-pg-step
-                                    data-title="{{ step.title }}"
-                                    data-text="{{ step.text }}"
                                     aria-selected="{{ 'true' if loop.first else 'false' }}">
                                 <span class="pg-step__idx">{{ '%02d' % loop.index }}</span>
                                 <span class="pg-step__name">{{ step.title }}</span>
@@ -57,7 +55,16 @@
                     <div class="pg-step-rail" aria-hidden="true">
                         <span class="pg-step-rail__fill" data-pg-step-fill></span>
                     </div>
-                    <div class="pg-step-detail" data-pg-step-detail aria-live="polite"></div>
+                    {# Every stage is real markup, not an attribute the script
+                       later unpacks, so the full method stays in the HTML for
+                       crawlers and for readers without JavaScript. #}
+                    {% for step in service.approach %}
+                    <div class="pg-step-panel" data-pg-step-panel
+                         {% if not loop.first %}hidden{% endif %}>
+                        <h3>{{ step.title }}</h3>
+                        <p>{{ step.text }}</p>
+                    </div>
+                    {% endfor %}
                 </div>
 
                 <h2>What the solution includes</h2>
