@@ -23,9 +23,31 @@
             <article class="seo-main seo-article">
                 <p class="seo-lede">{{ article.intro }}</p>
 
+                {# Build the section list first so the contents panel and the
+                   headings it links to cannot drift apart. #}
+                {% set ns = namespace(headings=[]) %}
                 {% for block in article.blocks %}
                     {% if block[0] == 'h2' %}
-                        <h2>{{ block[1] }}</h2>
+                        {% set ns.headings = ns.headings + [block[1]] %}
+                    {% endif %}
+                {% endfor %}
+                {% if ns.headings | length > 2 %}
+                <nav class="pg-toc" aria-label="On this page" data-pg-toc>
+                    <p class="pg-toc__title">On this page</p>
+                    <ol class="pg-toc__list">
+                        {% for heading in ns.headings %}
+                        <li><a href="#section-{{ loop.index }}"
+                               data-pg-toc-link="{{ loop.index }}">{{ heading }}</a></li>
+                        {% endfor %}
+                    </ol>
+                </nav>
+                {% endif %}
+
+                {% set counter = namespace(n=0) %}
+                {% for block in article.blocks %}
+                    {% if block[0] == 'h2' %}
+                        {% set counter.n = counter.n + 1 %}
+                        <h2 id="section-{{ counter.n }}">{{ block[1] }}</h2>
                     {% elif block[0] == 'h3' %}
                         <h3>{{ block[1] }}</h3>
                     {% elif block[0] == 'p' %}

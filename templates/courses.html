@@ -111,9 +111,20 @@
             </p>
         </div>
         
+        {# Level filter: the eleven courses span three levels, and a beginner
+           scanning the list should be able to hide the advanced ones. #}
+        <div data-pg-caps>
+            <div class="pg-filter-bar" role="group" aria-label="Filter courses by level">
+                <button type="button" class="pg-btn is-active" data-pg-filter="all" aria-pressed="true">All levels</button>
+                <button type="button" class="pg-btn" data-pg-filter="beginner" aria-pressed="false">Beginner</button>
+                <button type="button" class="pg-btn" data-pg-filter="intermediate" aria-pressed="false">Intermediate</button>
+                <button type="button" class="pg-btn" data-pg-filter="advanced" aria-pressed="false">Advanced</button>
+                <span class="pg-filter-count" data-pg-count aria-live="polite"></span>
+            </div>
+
         <div class="courses-grid stagger-children">
             {% for course in courses %}
-            <div class="course-card">
+            <div class="course-card" data-pg-tags="{{ course.level | lower }}">
                 <div class="course-header">
                     <div class="course-icon" style="background: {{ course.color }}15; color: {{ course.color }};">
                         {% if course.icon == 'code' %}
@@ -186,6 +197,7 @@
                 </div>
             </div>
             {% endfor %}
+        </div>
         </div>
     </div>
 </section>

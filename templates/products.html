@@ -18,6 +18,13 @@
 
 <section class="section env env--paper" id="product-list">
     <div class="section-container">
+        <div class="pg-head">
+            <p class="pg-eyebrow">The catalogue</p>
+            <h2>Six products, three honest stages</h2>
+            <p>Two are in use with clients today. Two are prototypes we build against
+               real requirements. Two are in development. Each card states which.</p>
+        </div>
+
         <div class="product-grid">
             {% for product in products %}
             {% set stage = product.stage | default('prototype') %}
@@ -27,9 +34,9 @@
                     {% elif stage == 'development' %}In development
                     {% else %}Prototype{% endif %}
                 </span>
-                <h2 style="font-size:1.2rem;letter-spacing:-0.02em;margin:0;">{{ product.name }}</h2>
+                <h3 style="font-size:1.2rem;letter-spacing:-0.02em;margin:0;">{{ product.name }}</h3>
                 <p style="font-size:var(--t-sm);color:var(--ink-mute);margin:0;">{{ product.tagline }}</p>
-                <p style="font-size:var(--t-sm);color:var(--ink-soft);margin:0;">{{ product.description }}</p>
+                <p style="font-size:var(--t-sm);color:var(--ink-soft);margin:0;">{{ product.short_description or product.description }}</p>
 
                 <ul class="seo-list" style="margin:0.5rem 0 0;">
                     {% for feature in product.features[:4] %}<li>{{ feature }}</li>{% endfor %}
@@ -46,6 +53,62 @@
                 </div>
             </article>
             {% endfor %}
+        </div>
+    </div>
+</section>
+
+{# Interactive explorer: pick a product, watch what it actually does. The
+   demos are simulations of each product's job, labelled as such. #}
+<section class="section env env--cream" id="product-explorer" aria-labelledby="explorer-heading">
+    <div class="section-container">
+        <div class="pg-head">
+            <p class="pg-eyebrow">See it working</p>
+            <h2 id="explorer-heading">Pick a product and watch the job it does</h2>
+            <p>Each panel runs a simulation of the product's core task: a streaming
+               transcript, a grounded answer, a document pipeline. These are
+               demonstrations of behaviour, not recordings of a live system.</p>
+        </div>
+
+        <div class="pg-prod-layout" data-pg-explorer>
+            <div>
+                <ul class="pg-prod-list" role="tablist" aria-label="Products">
+                    {% for product in products %}
+                    <li>
+                        <button type="button" class="pg-prod-btn"
+                                role="tab"
+                                data-pg-prod="{{ product.id }}"
+                                aria-selected="{{ 'true' if loop.first else 'false' }}"
+                                aria-controls="pg-stage">
+                            <span class="pg-chip {{ 'pg-chip--live' if product.stage == 'live' else 'pg-chip--proto' }}">
+                                {{ 'live' if product.stage == 'live' else ('dev' if product.stage == 'development' else 'proto') }}
+                            </span>
+                            <span>
+                                <span class="pg-prod-btn__name">{{ product.name }}</span>
+                                <span class="pg-prod-btn__meta">{{ product.category }}</span>
+                                <span class="pg-prod-btn__desc">{{ product.description }}</span>
+                            </span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                 stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+                        </button>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="pg-panel pg-prod-stage" id="pg-stage" role="tabpanel" aria-live="polite"
+                 data-pg-stage></div>
+
+            {# Data the controller reads. It must live inside the explorer root,
+               which is the element the controller queries from. #}
+            <div hidden>
+                {% for product in products %}
+                <span data-pg-data="{{ product.id }}"
+                      data-name="{{ product.name }}"
+                      data-stage="{{ product.stage }}"
+                      data-description="{{ product.description }}"></span>
+                {% endfor %}
+            </div>
         </div>
     </div>
 </section>

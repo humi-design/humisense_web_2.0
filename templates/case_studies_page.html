@@ -18,8 +18,22 @@
 
 <section class="section">
     <div class="section-container">
+        {# Sector filter. Four reference builds, four sectors, so the filter
+           is a direct index rather than a decoration. #}
+        {% set sectors = studies | map(attribute='sector') | unique | list %}
+        <div data-pg-caps>
+            <div class="pg-filter-bar" role="group" aria-label="Filter by sector">
+                <button type="button" class="pg-btn is-active" data-pg-filter="all" aria-pressed="true">All sectors</button>
+                {% for sector in sectors %}
+                <button type="button" class="pg-btn"
+                        data-pg-filter="{{ sector | lower | replace(' ', '-') }}"
+                        aria-pressed="false">{{ sector }}</button>
+                {% endfor %}
+                <span class="pg-filter-count" data-pg-count aria-live="polite"></span>
+            </div>
+
         {% for study in studies %}
-        <article class="seo-case-study">
+        <article class="seo-case-study" data-pg-tags="{{ study.sector | lower | replace(' ', '-') }}">
             <div class="seo-case-study-head">
                 <span class="seo-card-category">{{ study.sector }}</span>
                 <span class="seo-case-study-type">{{ study.type }}</span>
@@ -40,6 +54,7 @@
             <p class="seo-case-study-note">{{ study.notes }}</p>
         </article>
         {% endfor %}
+        </div>
 
         <div class="seo-crosslinks">
             <h2>Discuss a similar project</h2>
