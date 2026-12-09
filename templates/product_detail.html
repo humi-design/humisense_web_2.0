@@ -59,9 +59,36 @@
             </div>
         </div>
 
+        {# Live behaviour demo. One product, so the explorer renders its single tab
+           selected and the controller runs that product's simulation. #}
         <div class="neno-spine">
             <div class="neno-spine__rail">
                 <span class="neno-spine__index">02</span>
+                <p class="neno-spine__label">See it working</p>
+            </div>
+            <div class="neno-spine__body" id="product-demo">
+                <h2 id="demo-heading">The task {{ product.name }} performs</h2>
+                <p style="margin-bottom:var(--sp-5);">
+                    A simulation of the core job, so you can see the shape of the
+                    interaction before any integration work begins. It is a
+                    demonstration of behaviour, not a recording of a live system.
+                </p>
+                <div class="pg-prod-layout" data-pg-explorer style="grid-template-columns:minmax(0,1fr);">
+                    <div class="pg-panel pg-prod-stage" id="pg-stage" role="tabpanel" aria-live="polite"
+                         data-pg-stage></div>
+                    <div hidden>
+                        <button type="button" data-pg-prod="{{ product.id }}" aria-selected="true"></button>
+                        <span data-pg-data="{{ product.id }}"
+                              data-name="{{ product.name }}"
+                              data-stage="{{ product.stage }}"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="neno-spine">
+            <div class="neno-spine__rail">
+                <span class="neno-spine__index">03</span>
                 <p class="neno-spine__label">Key features</p>
             </div>
             <div class="neno-spine__body">
@@ -81,7 +108,7 @@
            others remain in the document. #}
         <div class="neno-spine">
             <div class="neno-spine__rail">
-                <span class="neno-spine__index">03</span>
+                <span class="neno-spine__index">04</span>
                 <p class="neno-spine__label">How the task runs</p>
             </div>
             <div class="neno-spine__body">
@@ -115,7 +142,7 @@
 
         <div class="neno-spine">
             <div class="neno-spine__rail">
-                <span class="neno-spine__index">04</span>
+                <span class="neno-spine__index">05</span>
                 <p class="neno-spine__label">Integrations</p>
             </div>
             <div class="neno-spine__body">
@@ -166,7 +193,7 @@
 
         <div class="neno-spine">
             <div class="neno-spine__rail">
-                <span class="neno-spine__index">05</span>
+                <span class="neno-spine__index">06</span>
                 <p class="neno-spine__label">How it works</p>
             </div>
             <div class="neno-spine__body">
@@ -200,7 +227,7 @@
 
         <div class="neno-spine">
             <div class="neno-spine__rail">
-                <span class="neno-spine__index">06</span>
+                <span class="neno-spine__index">07</span>
                 <p class="neno-spine__label">What it changes</p>
             </div>
             <div class="neno-spine__body">
@@ -212,7 +239,7 @@
 
         <div class="neno-spine">
             <div class="neno-spine__rail">
-                <span class="neno-spine__index">07</span>
+                <span class="neno-spine__index">08</span>
                 <p class="neno-spine__label">Ideal for</p>
             </div>
             <div class="neno-spine__body">
