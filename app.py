@@ -10,6 +10,13 @@ from flask_migrate import Migrate
 from werkzeug.utils import secure_filename
 from sqlalchemy import func
 
+# Load .env before config is imported: Config reads LLM_API_KEY (and friends)
+# from the process environment at import time, so a later load would be too
+# late. load_dotenv never overwrites variables that are already set, so
+# passenger_wsgi.py keeps working unchanged.
+from dotenv import load_dotenv
+load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), '.env'))
+
 from config import config
 from extensions import db, init_extensions
 from models import (Contact, Newsletter, CourseEnrollment, ResearchSubmission, User, Admin, Lead, SiteSettings, FormLog,
