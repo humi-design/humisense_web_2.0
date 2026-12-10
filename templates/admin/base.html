@@ -99,6 +99,15 @@
                     <span>Logs</span>
                 </a>
 
+                <div class="px-4 mt-6 mb-2 text-xs uppercase text-white/40 font-semibold tracking-wider">AI Concierge</div>
+                <a href="{{ url_for('admin_humi') }}" class="sidebar-link flex items-center gap-3 px-4 py-3 {% if 'humi' in request.endpoint %}active{% endif %}">
+                    <i class="fas fa-comment-dots w-5"></i>
+                    <span>Humi</span>
+                    {% if unread_humi_leads is defined and unread_humi_leads > 0 %}
+                    <span class="ml-auto bg-red-500 text-xs px-2 py-0.5 rounded-full">{{ unread_humi_leads }}</span>
+                    {% endif %}
+                </a>
+
                 <div class="px-4 mt-6 mb-2 text-xs uppercase text-white/40 font-semibold tracking-wider">System</div>
                 <a href="{{ url_for('admin_settings') }}" class="sidebar-link flex items-center gap-3 px-4 py-3 {% if 'settings' in request.endpoint or 'create_user' in request.endpoint %}active{% endif %}">
                     <i class="fas fa-cog w-5"></i>

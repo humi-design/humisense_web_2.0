@@ -75,6 +75,19 @@ db = init_extensions(app)
 with app.app_context():
     db.create_all()
 
+# Humi — AI Business Concierge. The blueprint is registered here and the LLM
+# client is bound to this app's config; neither does any work until a visitor
+# sends a message.
+from services.humi.routes import bp as humi_bp  # noqa: E402
+from services.humi.llm import llm as humi_llm  # noqa: E402
+
+humi_llm.init_app(app)
+app.register_blueprint(humi_bp)
+
+from services.humi.admin import register as register_humi_admin  # noqa: E402
+
+register_humi_admin(app, admin_required)
+
 # Load data files
 def load_data(filename):
     """Load JSON data from data directory."""
