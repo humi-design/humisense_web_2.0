@@ -11,9 +11,11 @@ from flask import Blueprint, current_app, jsonify, request, session
 
 from extensions import db
 from models import HumiConversation, HumiProjectBrief
+from services.humi import booking as booking_service
 from services.humi import conversation
 from services.humi.leads import notify as notify_lead
 from services.humi.llm import llm
+from services.form_service import FormService
 
 logger = logging.getLogger(__name__)
 
@@ -27,6 +29,7 @@ RATE_WINDOW_SECONDS = 60
 RATE_MAX_MESSAGES = 12
 RATE_MAX_LEADS = 3
 RATE_MAX_BRIEFS = 4
+RATE_MAX_BOOKINGS = 3
 
 MAX_MESSAGE_CHARS = 1500
 
@@ -100,9 +103,29 @@ def humi_message():
 
     conv = conversation.get_or_create(data.get('session_id'))
 
+    # Capture contact details before the model call: if the provider is rate
+    # limited or down, the visitor's email must still reach the team.
+    booking = None
+    try:
+        booking = booking_service.capture_from_text(conv, text)
+    except Exception:
+        logger.exception('Humi booking capture from text failed')
+
     try:
         reply, card, offered = conversation.handle_message(conv, text)
     except conversation.HumiUnavailable:
+        if booking is not None:
+            return jsonify({
+                'success': True,
+                'session_id': conv.session_id,
+                'reply': 'I have your details and passed them to the Humisense '
+                         'team, who will email you to confirm a time. My AI '
+                         'connection is limited right now, so a person will '
+                         'follow up rather than me.',
+                'recommendation': None,
+                'offered_lead': False,
+                'booking': True,
+            })
         return jsonify({
             'success': False,
             'unavailable': True,
@@ -130,6 +153,14 @@ def humi_message():
         'reply': reply,
         'recommendation': card,
         'offered_lead': offered,
+        'booking': bool(booking),
+        # Offer the card once the visitor has shown a problem or asked for a
+        # call, and only if we do not already have their details.
+        'offer_booking': bool(
+            booking is None
+            and not booking_service.already_booked(conv)
+            and (offered or booking_service.wants_booking(text))
+        ),
     })
 
 
@@ -256,6 +287,60 @@ def humi_lead():
         'lead_id': lead.id,
         'notified': sent,
         'message': 'Thank you. Your enquiry is with the Humisense team.',
+    })
+
+
+@bp.post('/booking')
+def humi_booking():
+    """Book a consultation from inside the chat.
+
+    The card and a plain message with an email address both land here, so the
+    team gets the same structured record either way.
+    """
+    if not _check_rate(_client_key(), RATE_MAX_BOOKINGS, scope='booking'):
+        return jsonify({
+            'success': False,
+            'message': 'That is a lot of requests at once. Please wait a moment, '
+                       'or email info@humisense.com.',
+        }), 429
+
+    data = _payload()
+    if not data.get('consent'):
+        return jsonify({
+            'success': False,
+            'message': 'Please confirm we may contact you about this.',
+        }), 400
+
+    conv = conversation.get_or_create(data.get('session_id'))
+    clean = {
+        'name': FormService.sanitize_input(data.get('name') or ''),
+        'email': (data.get('email') or '').strip(),
+        'company': FormService.sanitize_input(data.get('company') or ''),
+        'phone': FormService.sanitize_input(data.get('phone') or ''),
+        'issue': FormService.sanitize_input(data.get('issue') or ''),
+        'preferred_time': FormService.sanitize_input(data.get('preferred_time') or ''),
+        'timezone': FormService.sanitize_input(data.get('timezone') or ''),
+    }
+
+    booking, error, created = booking_service.create(conv, clean)
+    if error:
+        return jsonify({
+            'success': False,
+            'session_id': conv.session_id,
+            'message': error,
+        }), 400
+
+    return jsonify({
+        'success': True,
+        'session_id': conv.session_id,
+        'booking_id': booking.id,
+        'created': created,
+        'message': (
+            'Thank you. Your consultation request is with the Humisense team, '
+            'and they will email you to confirm a time.'
+            if created else
+            'You are already in the queue with this email. The team will be in touch.'
+        ),
     })
 
 

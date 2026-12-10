@@ -29,6 +29,8 @@
         leadSubmit: document.getElementById('humi-lead-submit')
     };
 
+    var BOOK_CHIP = 'Book a consultation.';
+
     var WELCOME = {
         eyebrow: 'AI Business Concierge',
         title: 'Meet Humi.',
@@ -37,7 +39,7 @@
             'I want to automate my business.',
             'I have an idea for an AI solution.',
             'I need a custom AI agent.',
-            'I want to explore AI for my industry.'
+            BOOK_CHIP
         ]
     };
 
@@ -48,6 +50,8 @@
         sessionId: null,
         leadOffered: false,
         leadShown: false,
+        bookingShown: false,
+        booked: false,
         submitted: false
     };
 
@@ -204,6 +208,174 @@
         scrollToEnd();
     }
 
+    /* --- Quick booking --------------------------------------------------- */
+
+    function detectTimezone() {
+        try {
+            return Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        } catch (e) { return ''; }
+    }
+
+    function addBookingCard(prefill) {
+        prefill = prefill || {};
+        if (state.bookingShown) { return; }
+        state.bookingShown = true;
+
+        var wrap = document.createElement('div');
+        wrap.className = 'humi__card humi__card--booking';
+
+        var head = document.createElement('div');
+        head.className = 'humi__card-head';
+        var label = document.createElement('p');
+        label.className = 'humi__card-label';
+        label.textContent = 'Quick booking';
+        var title = document.createElement('h3');
+        title.className = 'humi__card-title';
+        title.textContent = 'Book a consultation';
+        head.appendChild(label);
+        head.appendChild(title);
+
+        var body = document.createElement('div');
+        body.className = 'humi__card-body';
+
+        var desc = document.createElement('p');
+        desc.className = 'humi__card-desc';
+        desc.textContent = 'Share your details here and the Humisense team will confirm a time by email. No form to fill in elsewhere.';
+        body.appendChild(desc);
+
+        var form = document.createElement('form');
+        form.className = 'humi__book';
+        form.noValidate = true;
+
+        function field(id, labelText, type, attrs) {
+            var wrapEl = document.createElement('div');
+            wrapEl.className = 'humi__field';
+            var lab = document.createElement('label');
+            lab.setAttribute('for', id);
+            lab.textContent = labelText;
+            var input = document.createElement('input');
+            input.type = type;
+            input.id = id;
+            Object.keys(attrs || {}).forEach(function (k) {
+                input.setAttribute(k, attrs[k]);
+            });
+            wrapEl.appendChild(lab);
+            wrapEl.appendChild(input);
+            return wrapEl;
+        }
+
+        var emailField = field('humi-book-email', 'Email', 'email',
+            { autocomplete: 'email', maxlength: '120', required: 'required' });
+        var phoneField = field('humi-book-phone', 'Phone (optional)', 'tel',
+            { autocomplete: 'tel', maxlength: '20' });
+        var nameField = field('humi-book-name', 'Name (optional)', 'text',
+            { autocomplete: 'name', maxlength: '100' });
+
+        form.appendChild(emailField);
+        form.appendChild(phoneField);
+        form.appendChild(nameField);
+
+        var issueWrap = document.createElement('div');
+        issueWrap.className = 'humi__field humi__field--wide';
+        var issueLabel = document.createElement('label');
+        issueLabel.setAttribute('for', 'humi-book-issue');
+        issueLabel.textContent = 'What should we prepare for?';
+        var issue = document.createElement('textarea');
+        issue.id = 'humi-book-issue';
+        issue.rows = 2;
+        issue.maxLength = 2000;
+        issueWrap.appendChild(issueLabel);
+        issueWrap.appendChild(issue);
+        form.appendChild(issueWrap);
+
+        var timeField = field('humi-book-time', 'Preferred time (optional)', 'text',
+            { placeholder: 'e.g. Tuesday morning', maxlength: '120' });
+        form.appendChild(timeField);
+
+        if (prefill.email) { document.getElementById('humi-book-email').value = prefill.email; }
+        if (prefill.phone) { document.getElementById('humi-book-phone').value = prefill.phone; }
+        if (prefill.issue) { issue.value = prefill.issue; }
+
+        var consentWrap = document.createElement('label');
+        consentWrap.className = 'humi__consent';
+        var consent = document.createElement('input');
+        consent.type = 'checkbox';
+        consent.id = 'humi-book-consent';
+        var consentText = document.createElement('span');
+        consentText.textContent = 'I agree to be contacted by Humisense about this.';
+        consentWrap.appendChild(consent);
+        consentWrap.appendChild(consentText);
+        form.appendChild(consentWrap);
+
+        var actions = document.createElement('div');
+        actions.className = 'humi__lead-actions';
+        var submit = document.createElement('button');
+        submit.type = 'submit';
+        submit.className = 'humi__btn';
+        submit.textContent = 'Book consultation';
+        actions.appendChild(submit);
+        form.appendChild(actions);
+
+        var status = document.createElement('p');
+        status.className = 'humi__book-status';
+        status.setAttribute('role', 'status');
+        form.appendChild(status);
+
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            status.textContent = '';
+            status.dataset.state = '';
+
+            var emailValue = document.getElementById('humi-book-email').value.trim();
+            if (!emailValue) {
+                status.textContent = 'Please add an email so we can confirm the time.';
+                status.dataset.state = 'error';
+                return;
+            }
+            if (!consent.checked) {
+                status.textContent = 'Please tick the consent box so we can reply.';
+                status.dataset.state = 'error';
+                return;
+            }
+
+            submit.disabled = true;
+            status.textContent = 'Sending\u2026';
+
+            post('/booking', {
+                session_id: state.sessionId,
+                name: document.getElementById('humi-book-name').value.trim(),
+                email: emailValue,
+                phone: document.getElementById('humi-book-phone').value.trim(),
+                issue: document.getElementById('humi-book-issue').value.trim(),
+                preferred_time: document.getElementById('humi-book-time').value.trim(),
+                timezone: detectTimezone(),
+                consent: true
+            }).then(function (data) {
+                if (data.session_id) { writeSession(data.session_id); }
+                status.textContent = data.message || 'Thank you. The team will be in touch.';
+                status.dataset.state = 'ok';
+                form.querySelectorAll('input, textarea, button').forEach(function (el) {
+                    if (el !== submit) { el.disabled = true; }
+                });
+                submit.textContent = 'Request sent';
+                addMessage('humi', data.message || 'Thank you. The team will be in touch.');
+            }).catch(function (err) {
+                submit.disabled = false;
+                status.textContent = (err.payload && err.payload.message) ||
+                    'That did not go through. Please try again, or email info@humisense.com.';
+                status.dataset.state = 'error';
+            });
+        });
+
+        body.appendChild(form);
+        wrap.appendChild(head);
+        wrap.appendChild(body);
+        els.log.appendChild(wrap);
+        scrollToEnd();
+        var first = document.getElementById('humi-book-email');
+        if (first && !first.value) { first.focus(); }
+    }
+
     function addChips(chips) {
         var wrap = document.createElement('div');
         wrap.className = 'humi__chips';
@@ -214,6 +386,10 @@
             b.textContent = text;
             b.addEventListener('click', function () {
                 wrap.remove();
+                if (text === BOOK_CHIP) {
+                    addBookingCard({});
+                    return;
+                }
                 send(text);
             });
             wrap.appendChild(b);
@@ -340,9 +516,17 @@
                 setBusy(false);
                 if (data.reply) { addMessage('humi', data.reply); }
                 if (data.recommendation) { addCard(data.recommendation); }
+                if (data.booking) {
+                    state.booked = true;
+                    addMessage('humi',
+                        'I have your details and passed them to the Humisense team.');
+                }
                 if (data.offered_lead && !state.leadShown) {
                     state.leadOffered = true;
                     showLead();
+                }
+                if (data.offer_booking && !state.bookingShown) {
+                    addBookingCard({ issue: text });
                 }
             })
             .catch(function (err) {
@@ -463,6 +647,8 @@
         state.submitted = false;
         state.leadShown = false;
         state.leadOffered = false;
+        state.bookingShown = false;
+        state.booked = false;
         els.lead.dataset.active = 'false';
         els.composer.hidden = false;
         els.log.textContent = '';

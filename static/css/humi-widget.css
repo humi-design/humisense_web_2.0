@@ -431,6 +431,33 @@
     animation: humi-msg-in var(--dur-base) var(--ease-out) both;
 }
 
+/* The booking card carries a form, so it takes the full column width. */
+.humi__card--booking {
+    width: 94%;
+    max-width: 94%;
+}
+
+.humi__book {
+    display: grid;
+    gap: 0.4rem;
+}
+
+.humi__book-status {
+    margin: 0.15rem 0 0;
+    font-size: 0.76rem;
+    line-height: 1.4;
+    color: var(--ink-mute);
+    min-height: 1em;
+}
+
+.humi__book-status[data-state='error'] {
+    color: var(--magenta-ink);
+}
+
+.humi__book-status[data-state='ok'] {
+    color: var(--mustard-ink);
+}
+
 .humi__card-head {
     padding: 0.6rem 0.8rem 0.5rem;
     border-bottom: 1px solid var(--line);

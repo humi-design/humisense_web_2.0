@@ -544,6 +544,46 @@ class HumiLead(db.Model):
         return f'<HumiLead {self.email}>'
 
 
+class HumiBooking(db.Model):
+    """A consultation request captured inside the chat.
+
+    Separate from HumiLead because a booking carries a preferred time and a
+    timezone, and because adding columns to humi_leads would need a migration
+    this deployment has no runner for. A booking also creates a lead, so the
+    team sees one enquiry in one place regardless of how it arrived.
+    """
+    __tablename__ = 'humi_bookings'
+
+    id = db.Column(db.Integer, primary_key=True)
+    conversation_id = db.Column(
+        db.Integer, db.ForeignKey('humi_conversations.id'), nullable=False, index=True)
+    lead_id = db.Column(db.Integer, db.ForeignKey('humi_leads.id'), index=True)
+
+    name = db.Column(db.String(100), nullable=False)
+    email = db.Column(db.String(120), nullable=False, index=True)
+    phone = db.Column(db.String(20))
+    company = db.Column(db.String(100))
+    issue = db.Column(db.Text)
+
+    # The visitor's own words for when they are free, plus the zone they gave.
+    # Stored as text rather than a datetime: the team confirms the real slot,
+    # so a guessed timestamp would only look authoritative.
+    preferred_time = db.Column(db.String(120))
+    timezone = db.Column(db.String(64))
+
+    status = db.Column(db.String(20), default='new', index=True)  # new|scheduled|done|cancelled
+    notes = db.Column(db.Text)
+    email_sent = db.Column(db.Boolean, default=False)
+    email_error = db.Column(db.String(300))
+
+    created_at = db.Column(db.DateTime, default=utc_now, index=True)
+
+    lead = db.relationship('HumiLead', backref='bookings')
+
+    def __repr__(self):
+        return f'<HumiBooking {self.email}>'
+
+
 class HumiProjectBrief(db.Model):
     """A generated solution brief, optionally attached to a lead."""
     __tablename__ = 'humi_project_briefs'
