@@ -34,6 +34,22 @@ class Config:
     MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16MB max upload
     UPLOAD_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static', 'uploads')
 
+    # --- Humi (AI Business Concierge) -------------------------------------
+    # One model, one call per turn. Everything is env-driven so the provider
+    # can be swapped without touching code. No key means Humi degrades to a
+    # human handoff rather than failing.
+    LLM_PROVIDER = os.environ.get('LLM_PROVIDER', 'groq')
+    LLM_API_KEY = os.environ.get('LLM_API_KEY', '')
+    LLM_MODEL = os.environ.get('LLM_MODEL', 'llama-3.3-70b-versatile')
+    LLM_BASE_URL = os.environ.get('LLM_BASE_URL', '')
+    LLM_MAX_OUTPUT_TOKENS = int(os.environ.get('LLM_MAX_OUTPUT_TOKENS', 260))
+    LLM_BRIEF_MAX_TOKENS = int(os.environ.get('LLM_BRIEF_MAX_TOKENS', 700))
+    LLM_TEMPERATURE = float(os.environ.get('LLM_TEMPERATURE', 0.4))
+    LLM_TIMEOUT = int(os.environ.get('LLM_TIMEOUT', 25))
+
+    # Set HUMI_ENABLED=false to remove the widget without a code change.
+    HUMI_ENABLED = os.environ.get('HUMI_ENABLED', 'true').lower() != 'false'
+
 
 class DevelopmentConfig(Config):
     """Development configuration."""

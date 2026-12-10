@@ -455,3 +455,132 @@ class MasterclassEmailLog(db.Model):
     
     def __repr__(self):
         return f'<MasterclassEmailLog {self.email_type}>'
+
+
+# =====================================================
+# HUMI — AI BUSINESS CONCIERGE
+# =====================================================
+
+class HumiConversation(db.Model):
+    """One visitor conversation with Humi.
+
+    `state` holds the structured discovery facts as JSON; `summary` holds the
+    compacted older turns. Both exist so a turn never needs the full history.
+    """
+    __tablename__ = 'humi_conversations'
+
+    id = db.Column(db.Integer, primary_key=True)
+    session_id = db.Column(db.String(64), unique=True, nullable=False, index=True)
+
+    conversation_summary = db.Column(db.Text)
+    conversation_state = db.Column(db.Text)  # JSON
+
+    message_count = db.Column(db.Integer, default=0)
+    llm_calls = db.Column(db.Integer, default=0)
+    prompt_tokens = db.Column(db.Integer, default=0)
+    completion_tokens = db.Column(db.Integer, default=0)
+
+    created_at = db.Column(db.DateTime, default=utc_now, index=True)
+    updated_at = db.Column(db.DateTime, default=utc_now, onupdate=utc_now)
+
+    messages = db.relationship(
+        'HumiMessage', backref='conversation', lazy='dynamic',
+        cascade='all, delete-orphan')
+    leads = db.relationship(
+        'HumiLead', backref='conversation', lazy='dynamic',
+        cascade='all, delete-orphan')
+
+    def __repr__(self):
+        return f'<HumiConversation {self.session_id}>'
+
+
+class HumiMessage(db.Model):
+    """A single turn. Ordered by id, which is monotonic within a conversation."""
+    __tablename__ = 'humi_messages'
+
+    id = db.Column(db.Integer, primary_key=True)
+    conversation_id = db.Column(
+        db.Integer, db.ForeignKey('humi_conversations.id'), nullable=False, index=True)
+
+    role = db.Column(db.String(16), nullable=False)  # user | assistant
+    content = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime, default=utc_now)
+
+    __table_args__ = (
+        db.Index('ix_humi_messages_conv_id', 'conversation_id', 'id'),
+    )
+
+    def __repr__(self):
+        return f'<HumiMessage {self.role}>'
+
+
+class HumiLead(db.Model):
+    """An enquiry Humi captured. Mirrors the fields the brief specifies."""
+    __tablename__ = 'humi_leads'
+
+    id = db.Column(db.Integer, primary_key=True)
+    conversation_id = db.Column(
+        db.Integer, db.ForeignKey('humi_conversations.id'), nullable=False, index=True)
+
+    name = db.Column(db.String(100), nullable=False)
+    email = db.Column(db.String(120), nullable=False, index=True)
+    company = db.Column(db.String(100))
+    phone = db.Column(db.String(20))
+    requirements = db.Column(db.Text)
+    consent = db.Column(db.Boolean, default=False, nullable=False)
+
+    status = db.Column(db.String(20), default='new', index=True)  # new|contacted|qualified|closed
+    notes = db.Column(db.Text)
+    email_sent = db.Column(db.Boolean, default=False)
+    email_error = db.Column(db.String(300))
+
+    created_at = db.Column(db.DateTime, default=utc_now, index=True)
+
+    briefs = db.relationship(
+        'HumiProjectBrief', backref='lead', lazy='dynamic',
+        cascade='all, delete-orphan')
+
+    def __repr__(self):
+        return f'<HumiLead {self.email}>'
+
+
+class HumiProjectBrief(db.Model):
+    """A generated solution brief, optionally attached to a lead."""
+    __tablename__ = 'humi_project_briefs'
+
+    id = db.Column(db.Integer, primary_key=True)
+    conversation_id = db.Column(
+        db.Integer, db.ForeignKey('humi_conversations.id'), nullable=False, index=True)
+    lead_id = db.Column(db.Integer, db.ForeignKey('humi_leads.id'), index=True)
+
+    project_title = db.Column(db.String(200))
+    brief_content = db.Column(db.Text)
+
+    created_at = db.Column(db.DateTime, default=utc_now, index=True)
+
+    def __repr__(self):
+        return f'<HumiProjectBrief {self.project_title}>'
+
+
+class HumiUsageLog(db.Model):
+    """Per-call usage, so consumption is measurable rather than assumed.
+
+    Deliberately holds no message content and no personal data.
+    """
+    __tablename__ = 'humi_usage_logs'
+
+    id = db.Column(db.Integer, primary_key=True)
+    conversation_id = db.Column(db.Integer, index=True)
+
+    kind = db.Column(db.String(20), nullable=False, index=True)  # reply|brief|summary
+    model = db.Column(db.String(80))
+    prompt_tokens = db.Column(db.Integer, default=0)
+    completion_tokens = db.Column(db.Integer, default=0)
+    latency_ms = db.Column(db.Integer, default=0)
+    success = db.Column(db.Boolean, default=True, index=True)
+    error = db.Column(db.String(200))
+
+    created_at = db.Column(db.DateTime, default=utc_now, index=True)
+
+    def __repr__(self):
+        return f'<HumiUsageLog {self.kind} ok={self.success}>'
