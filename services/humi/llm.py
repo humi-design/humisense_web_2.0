@@ -24,6 +24,8 @@ PROVIDERS = {
 
 DEFAULT_MODEL = 'llama-3.3-70b-versatile'
 
+USER_AGENT = 'Humi/1.0 (+https://humisense.com)'
+
 
 class LLMError(Exception):
     """Raised when the provider cannot return a usable completion."""
@@ -84,6 +86,11 @@ class LLMService:
                 # OpenRouter asks for these; harmless elsewhere.
                 'HTTP-Referer': 'https://humisense.com',
                 'X-Title': 'Humi',
+                # urllib defaults to "Python-urllib/3.x", which Cloudflare
+                # blocks outright on some providers (Groq answers 403 with
+                # error 1010 before the request ever reaches the API, so the
+                # key is never checked). Any real identifier avoids that.
+                'User-Agent': USER_AGENT,
             },
             method='POST',
         )
