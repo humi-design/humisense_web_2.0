@@ -12,11 +12,12 @@ from flask import jsonify, redirect, render_template, request, url_for
 from sqlalchemy import func
 
 from extensions import db
-from models import (HumiConversation, HumiLead, HumiMessage, HumiProjectBrief,
-                    HumiUsageLog)
+from models import (HumiBooking, HumiConversation, HumiLead, HumiMessage,
+                    HumiProjectBrief, HumiUsageLog)
 from services.humi.conversation import get_state
 
 LEAD_STATUSES = ['new', 'contacted', 'qualified', 'closed']
+BOOKING_STATUSES = ['new', 'scheduled', 'done', 'cancelled']
 
 
 def _same_origin():
@@ -137,6 +138,39 @@ def register(app, admin_required):
             lead.notes = note[:2000]
         db.session.commit()
         return redirect(request.referrer or url_for('admin_humi_leads'))
+
+    @app.route('/admin/humi/bookings')
+    @admin_required
+    def admin_humi_bookings():
+        status = request.args.get('status')
+        query = HumiBooking.query
+        if status in BOOKING_STATUSES:
+            query = query.filter_by(status=status)
+        bookings = query.order_by(HumiBooking.created_at.desc()).limit(200).all()
+        counts = {s: HumiBooking.query.filter_by(status=s).count()
+                  for s in BOOKING_STATUSES}
+        return render_template('admin/humi_bookings.html',
+                               bookings=bookings,
+                               counts=counts,
+                               current_status=status,
+                               statuses=BOOKING_STATUSES,
+                               unread_leads_count=HumiLead.query.filter_by(status='new').count())
+
+    @app.route('/admin/humi/booking/<int:booking_id>/status', methods=['POST'])
+    @admin_required
+    def admin_humi_booking_status(booking_id):
+        if not _same_origin():
+            return jsonify({'success': False, 'message': 'Cross-site request refused'}), 403
+        booking = HumiBooking.query.get_or_404(booking_id)
+        status = (request.form.get('status') or '').strip()
+        if status not in BOOKING_STATUSES:
+            return jsonify({'success': False, 'message': 'Unknown status'}), 400
+        booking.status = status
+        note = (request.form.get('notes') or '').strip()
+        if note:
+            booking.notes = note[:2000]
+        db.session.commit()
+        return redirect(request.referrer or url_for('admin_humi_bookings'))
 
     @app.route('/admin/humi/briefs')
     @admin_required
