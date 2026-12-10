@@ -475,6 +475,30 @@
         if (event.key === 'Escape' && state.open) { close(); }
     });
 
+    /* --- Cookie banner --------------------------------------------------- */
+
+    /* The banner shares the launcher's corner and is narrow enough on a phone
+       that the launcher would sit on top of Accept. While the banner is open
+       the launcher steps aside, so the visitor can always make that choice. */
+    var consentBanner = document.getElementById('consent-banner');
+
+    function syncConsent() {
+        var blocking = !!consentBanner && !consentBanner.hidden;
+        root.dataset.consentOpen = blocking ? 'true' : 'false';
+        /* Inline style, not a stylesheet rule: this sheet is lazy-loaded and
+           would not be in effect yet at the moment the banner is showing. */
+        els.launcher.style.display = blocking ? 'none' : '';
+        if (blocking && state.open) { close(); }
+    }
+
+    if (consentBanner) {
+        syncConsent();
+        new MutationObserver(syncConsent).observe(consentBanner, {
+            attributes: true,
+            attributeFilter: ['hidden']
+        });
+    }
+
     /* --- Boot ------------------------------------------------------------ */
 
     /* The launcher is inert until the visitor asks for it; expose the opener
