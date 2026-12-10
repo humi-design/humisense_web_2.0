@@ -174,11 +174,11 @@
 
     {% block extra_scripts %}{% endblock %}
 
-    {# Humi, the AI Business Concierge. Deliberately excluded from the
-       homepage, which is final. The markup is inert until a visitor opens the
-       panel; its stylesheet loads on first open and the API is only touched
-       when a message is actually sent. #}
-    {%- if config.HUMI_ENABLED and request.endpoint != 'home' %}
+    {# Humi, the AI Business Concierge. Present on every page, including the
+       homepage. The markup is inert until a visitor opens the panel; its
+       stylesheet loads on first open and the API is only touched when a
+       message is actually sent. #}
+    {%- if config.HUMI_ENABLED %}
     {% include 'components/humi_widget.html' %}
     <script src="{{ url_for('static', filename='js/humi-widget.js') }}" defer></script>
     {%- endif %}
