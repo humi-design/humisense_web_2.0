@@ -196,3 +196,23 @@ Do not shrink the app with `transform: scale()`. Its type is fixed in px, and th
 console tags already sit at 8.8px; scaling would push them under ~7px, below the
 point where an app UI still reads as an app. Reduce its footprint by the column
 ratio instead.
+
+## Security conventions
+
+- **No committed secrets.** `SECRET_KEY` has no default. Development generates an
+  ephemeral key; production refuses to boot without a 32+ character key and with
+  `DEBUG` on (`validate_production` in `config.py`). Local runs need
+  `FLASK_ENV=development`; the default config is production.
+- **No default admin.** The first admin is created from `ADMIN_USERNAME` /
+  `ADMIN_PASSWORD` (12-character minimum). Startup disables any legacy `admin`
+  account that still accepts `admin123`.
+- **CSRF is global.** `CSRFProtect` is registered in `extensions.py`, so every
+  state-changing route needs a token. Add
+  `<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">` to new
+  POST forms, and send the `X-CSRFToken` header (the page exposes a `csrfToken`
+  global and a `csrf-token` meta tag) from `fetch` calls.
+- **Secrets in the database** go through `services/secret_store.py`, keyed off
+  `SECRET_KEY`. Never render a stored secret back into a form; show a mask.
+- **Login throttling** lives in `services/login_throttle.py`; call
+  `is_locked` / `record_failure` / `record_success` for any new login surface.
+- Do not log credentials, tokens or recipient addresses.
