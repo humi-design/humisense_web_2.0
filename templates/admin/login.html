@@ -37,6 +37,7 @@
         {% endwith %}
 
         <form method="POST" class="space-y-5">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">Username</label>
                 <div class="relative">
@@ -73,11 +74,6 @@
             </a>
         </div>
 
-        <div class="mt-6 pt-6 border-t border-gray-200">
-            <p class="text-center text-xs text-gray-400">
-                Default credentials: admin / admin123
-            </p>
-        </div>
     </div>
 </body>
 </html>

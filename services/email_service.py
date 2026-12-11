@@ -8,9 +8,10 @@ import smtplib
 from datetime import datetime, timezone
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
-from flask import request, url_for
+from flask import request, url_for, current_app
 from models import SiteSettings, MasterclassEmailLog
 from extensions import db
+from services import secret_store
 
 
 class EmailService:
@@ -33,12 +34,13 @@ class EmailService:
             smtp_host = cls.get_setting('smtp_host', '')
             smtp_port = cls.get_setting('smtp_port', '587')
             smtp_username = cls.get_setting('smtp_username', '')
-            smtp_password = cls.get_setting('smtp_password', '')
+            smtp_password = secret_store.decrypt(
+                cls.get_setting('smtp_password', ''),
+                current_app.config.get('SECRET_KEY'),
+            )
             sender_email = cls.get_setting('sender_email', 'noreply@humisense.com')
             sender_name = cls.get_setting('sender_name', 'HUMISENSE')
             
-            # Debug: Print settings (only in test mode)
-            print(f"DEBUG SMTP - host: '{smtp_host}', port: '{smtp_port}', user: '{smtp_username}'")
             
             # Ensure port is integer
             try:
@@ -48,13 +50,12 @@ class EmailService:
             
             # Skip if SMTP not configured
             if not smtp_host or not smtp_host.strip():
-                print(f"Email skipped - SMTP host not set. To: {to_email}")
-                print(f"  host='{smtp_host}', password set={bool(smtp_password)}")
+                print('Email skipped: SMTP host is not configured.')
                 return False
             
             # Check if password is required but not set
             if smtp_host not in ['localhost', '127.0.0.1'] and not smtp_password:
-                print(f"Email skipped - SMTP password not set. To: {to_email}")
+                print('Email skipped: SMTP password is not configured.')
                 return False
             
             # Create message
@@ -75,12 +76,12 @@ class EmailService:
                     server.starttls()
                 server.ehlo()
                 if smtp_username and smtp_password:
-                    print(f"Logging in as {smtp_username}...")
+                    print('Authenticating with the SMTP server...')
                     server.login(smtp_username, smtp_password)
-                print(f"Sending email to {to_email}...")
+                print('Sending email...')
                 server.send_message(msg)
             
-            print(f"Email sent successfully to {to_email}")
+            print('Email sent successfully.')
             return True
             
         except smtplib.SMTPAuthenticationError as e:

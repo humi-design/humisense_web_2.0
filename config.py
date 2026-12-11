@@ -1,10 +1,21 @@
 import os
+import secrets
 from datetime import timedelta
+
+
+def _env_secret_key():
+    """The session signing key, or None when it has not been configured.
+
+    There is deliberately no default. A key committed to the source tree is
+    readable by anyone, and a known key lets an attacker forge a signed session
+    cookie, which is equivalent to an admin login.
+    """
+    return os.environ.get('SECRET_KEY') or None
 
 
 class Config:
     """Base configuration."""
-    SECRET_KEY = os.environ.get('SECRET_KEY', 'd66db1eefe8e625a28384a54e0f4de3ead9008c083cf75097cc4613d8b842bf5')
+    SECRET_KEY = _env_secret_key()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL', 'sqlite:///humisense.db')
     
@@ -19,9 +30,11 @@ class Config:
     
     # Session configuration
     PERMANENT_SESSION_LIFETIME = timedelta(days=7)
-    SESSION_COOKIE_SECURE = True
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = 'Lax'
+    # Set per environment: Secure would stop the session cookie being stored at
+    # all over plain http, which is how the local dev server is reached.
+    SESSION_COOKIE_SECURE = False
     
     # Mail configuration - credentials must come from the environment
     MAIL_SERVER = os.environ.get('MAIL_SERVER', 'humisense.com')
@@ -54,18 +67,25 @@ class Config:
 class DevelopmentConfig(Config):
     """Development configuration."""
     DEBUG = True
+    SESSION_COOKIE_SECURE = False
     SQLALCHEMY_ECHO = False
+    # Ephemeral so a dev restart simply invalidates old sessions. Values are
+    # read as class attributes by Flask, so this must be a literal, not an
+    # __init__ side effect.
+    SECRET_KEY = _env_secret_key() or secrets.token_hex(32)
 
 
 class ProductionConfig(Config):
     """Production configuration."""
     DEBUG = False
     SESSION_COOKIE_SECURE = True
+    PRODUCTION_GUARD = True
 
 
 class TestingConfig(Config):
     """Testing configuration."""
     TESTING = True
+    SECRET_KEY = 'testing-key-not-used-outside-tests'
     SQLALCHEMY_DATABASE_URI = 'sqlite:///:memory:'
 
 
@@ -73,5 +93,28 @@ config = {
     'development': DevelopmentConfig,
     'production': ProductionConfig,
     'testing': TestingConfig,
-    'default': DevelopmentConfig
+    # Default to production so an unset FLASK_ENV cannot quietly run the site
+    # in development mode. Local runs set FLASK_ENV=development.
+    'default': ProductionConfig
 }
+
+
+def validate_production(app):
+    """Refuse to serve traffic with a forgeable session key or debug on."""
+    if not app.config.get('PRODUCTION_GUARD'):
+        return
+    problems = []
+    key = app.config.get('SECRET_KEY')
+    if not key:
+        problems.append('SECRET_KEY is not set')
+    elif len(key) < 32:
+        problems.append('SECRET_KEY is shorter than 32 characters')
+    if app.config.get('DEBUG'):
+        problems.append('DEBUG is enabled')
+    if problems:
+        raise RuntimeError(
+            'Refusing to start in production: ' + '; '.join(problems) +
+            '. Set these in the environment (or .env) before deploying. '
+            'Generate a key with: python -c "import secrets; '
+            'print(secrets.token_hex(32))"'
+        )
