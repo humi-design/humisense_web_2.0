@@ -13,6 +13,7 @@
 {% block content %}
 <div class="max-w-3xl">
     <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <!-- Module Settings -->
         <div class="bg-white rounded-lg shadow mb-6">
             <div class="px-6 py-4 border-b border-gray-200">

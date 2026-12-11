@@ -8,6 +8,7 @@ from flask import Flask, render_template, request, redirect, url_for, flash, jso
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from werkzeug.utils import secure_filename
+from werkzeug.security import check_password_hash, generate_password_hash
 from sqlalchemy import func
 
 # Load .env before config is imported: Config reads LLM_API_KEY (and friends)
@@ -17,12 +18,13 @@ from sqlalchemy import func
 from dotenv import load_dotenv
 load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), '.env'))
 
-from config import config
+from config import config, validate_production
 from extensions import db, init_extensions
 from models import (Contact, Newsletter, CourseEnrollment, ResearchSubmission, User, Admin, Lead, SiteSettings, FormLog,
                     Masterclass, MasterclassRegistration, MasterclassAnalytics, MasterclassEmailLog)
 from forms import (ContactForm, NewsletterForm, EnrollmentForm, ResearchSubmissionForm, DemoRequestForm,
                    MasterclassForm, MasterclassRegistrationForm, MasterclassSettingsForm)
+from services import login_throttle, secret_store
 from services.form_service import FormService
 from services.email_service import EmailService
 import seo as seo_lib
@@ -44,6 +46,11 @@ def admin_required(f):
             return redirect(url_for('admin_login'))
         return f(*args, **kwargs)
     return decorated_function
+
+
+# A valid hash of a random value, compared against when a username does not
+# exist so that a failed login costs the same time either way.
+_DUMMY_HASH = generate_password_hash('humisense-dummy-password-for-timing')
 
 
 def save_json_data(filename, data):
@@ -74,6 +81,7 @@ def upload_image(file):
 # Create Flask application
 app = Flask(__name__)
 app.config.from_object(config[os.environ.get('FLASK_ENV', 'default')])
+validate_production(app)
 
 # Initialize extensions
 db = init_extensions(app)
@@ -113,19 +121,81 @@ research_data = load_data('research')
 # previous records were fabricated and no client has approved a quote.
 testimonials_data = load_data('testimonials')
 
+def _disable_legacy_default_admin():
+    """Deactivate the old shipped credential.
+
+    Earlier versions created an "admin" account with the password "admin123" on
+    first boot. Deployments that ran that version still carry the account, so
+    removing the code alone leaves a working published login. Accounts that
+    still accept the old password are disabled here; an operator who already
+    changed the password keeps their access.
+    """
+    legacy = Admin.query.filter_by(username='admin').first()
+    if not legacy or not legacy.is_active:
+        return
+    if not legacy.check_password('admin123'):
+        return
+
+    replacement = (os.environ.get('ADMIN_USERNAME') or '').strip()
+    if replacement and replacement != 'admin':
+        legacy.is_active = False
+        db.session.commit()
+        print(
+            'Disabled the legacy "admin" account because it still used the '
+            'published default password.'
+        )
+        return
+
+    print(
+        'SECURITY: the "admin" account still uses the published default '
+        'password and is ACTIVE. Set ADMIN_USERNAME and ADMIN_PASSWORD, then '
+        'restart, to replace it. Until then anyone can log in.'
+    )
+
+
 # Initialize admin user if not exists
 def init_admin_user():
-    """Create default admin user if not exists."""
+    """Bootstrap the first admin from ADMIN_USERNAME / ADMIN_PASSWORD.
+
+    There is deliberately no built-in default password: an account with a
+    published credential on a public site is an open door to the CMS, the
+    enquiry data and the customer records behind it. If the variables are not
+    set we create nothing and say how to set them.
+    """
     with app.app_context():
-        admin = Admin.query.filter_by(username='admin').first()
-        if not admin:
-            admin = Admin(username='admin', email='admin@humisense.com', is_active=True)
-            admin.set_password('admin123')
-            db.session.add(admin)
-            db.session.commit()
-            print("Admin user created: admin / admin123")
-        else:
-            print("Admin user already exists")
+        _disable_legacy_default_admin()
+
+        # Check for an active admin, not any admin: the remediation above may
+        # have just deactivated the only account, which must not block setup.
+        if Admin.query.filter_by(is_active=True).first():
+            return
+
+        username = (os.environ.get('ADMIN_USERNAME') or '').strip()
+        password = os.environ.get('ADMIN_PASSWORD') or ''
+
+        if not username or not password:
+            print(
+                'No admin account exists. Set ADMIN_USERNAME and ADMIN_PASSWORD '
+                'in the environment, then restart, to create the first admin.'
+            )
+            return
+
+        if len(password) < 12:
+            print(
+                'ADMIN_PASSWORD is shorter than 12 characters. The admin account '
+                'was not created. Choose a longer password and restart.'
+            )
+            return
+
+        admin = Admin(
+            username=username,
+            email=(os.environ.get('ADMIN_EMAIL') or '').strip() or None,
+            is_active=True,
+        )
+        admin.set_password(password)
+        db.session.add(admin)
+        db.session.commit()
+        print(f'Admin account "{username}" created from the environment.')
 
 # Call initialization after app is set up
 init_admin_user()
@@ -954,23 +1024,38 @@ def admin_login():
     """Admin login page."""
     if 'admin_id' in session:
         return redirect(url_for('admin_dashboard'))
-    
+
     if request.method == 'POST':
-        username = request.form.get('username')
-        password = request.form.get('password')
-        
+        username = (request.form.get('username') or '').strip()
+        password = request.form.get('password') or ''
+
+        locked_for = login_throttle.is_locked(username)
+        if locked_for:
+            minutes = max(1, locked_for // 60)
+            flash(f'Too many failed attempts. Try again in {minutes} minute(s).', 'error')
+            return render_template('admin/login.html'), 429
+
         admin = Admin.query.filter_by(username=username, is_active=True).first()
-        
-        if admin and admin.check_password(password):
+
+        # Always run a hash comparison, even for an unknown username, so the
+        # response time does not reveal which accounts exist.
+        stored = admin.password_hash if admin else _DUMMY_HASH
+        password_ok = check_password_hash(stored, password) if password else False
+
+        if admin and password_ok:
+            login_throttle.record_success(username)
+            session.clear()
             session['admin_id'] = admin.id
             session['admin_username'] = admin.username
+            session.permanent = True
             admin.last_login = datetime.now(timezone.utc)
             db.session.commit()
             flash('Welcome to the admin panel!', 'success')
             return redirect(url_for('admin_dashboard'))
-        else:
-            flash('Invalid username or password', 'error')
-    
+
+        login_throttle.record_failure(username)
+        flash('Invalid username or password', 'error')
+
     return render_template('admin/login.html')
 
 
@@ -1935,6 +2020,11 @@ def admin_settings():
             smtp_fields = ['smtp_host', 'smtp_port', 'smtp_username', 'smtp_password', 'sender_email', 'sender_name']
             for field in smtp_fields:
                 value = request.form.get(field, '')
+                if field == 'smtp_password':
+                    if not value:
+                        # The field is rendered blank, so empty means keep it.
+                        continue
+                    value = secret_store.encrypt(value, app.config.get('SECRET_KEY'))
                 setting = SiteSettings.query.filter_by(key=field).first()
                 if not setting:
                     setting = SiteSettings(key=field, value_type='string')
@@ -1948,14 +2038,6 @@ def admin_settings():
             if test_to and '@' in test_to:
                 from services.email_service import EmailService
                 
-                # Debug: Check current SMTP settings
-                print(f"=== SMTP DEBUG ===")
-                for key in ['smtp_host', 'smtp_port', 'smtp_username', 'smtp_password', 'sender_email', 'sender_name']:
-                    setting = SiteSettings.query.filter_by(key=key).first()
-                    val = setting.get_value() if setting else None
-                    print(f"  {key}: '{val}' (type: {type(val).__name__})")
-                print(f"=================")
-                
                 success = EmailService.test_email(test_to)
                 if success:
                     flash(f'Test email sent to {test_to}!', 'success')
@@ -1968,8 +2050,12 @@ def admin_settings():
     smtp_settings = {}
     for key in ['smtp_host', 'smtp_port', 'smtp_username', 'smtp_password', 'sender_email', 'sender_name']:
         setting = SiteSettings.query.filter_by(key=key).first()
-        smtp_settings[key] = setting.get_value() if setting else ''
-    
+        if key == 'smtp_password':
+            # Report only whether one is stored; the value never leaves the DB.
+            smtp_settings[key] = '********' if setting and setting.get_value() else ''
+        else:
+            smtp_settings[key] = setting.get_value() if setting else ''
+
     return render_template('admin/settings.html', admin=admin, settings=smtp_settings)
 
 
@@ -3042,13 +3128,10 @@ def admin_masterclass_settings():
 
 
 if __name__ == '__main__':
-    with app.app_context():
-        db.create_all()
-        # Create default admin if not exists
-        if not Admin.query.filter_by(username='admin').first():
-            admin = Admin(username='admin', email='admin@humisense.com')
-            admin.set_password('admin123')
-            db.session.add(admin)
-            db.session.commit()
-            print('Default admin created: admin / admin123')
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    # init_admin_user() already ran at import; debug comes from the config so
+    # the dev server is never a way to expose the Werkzeug debugger in prod.
+    app.run(
+        host=os.environ.get('DEV_HOST', '127.0.0.1'),
+        port=int(os.environ.get('DEV_PORT', 5000)),
+        debug=app.config.get('DEBUG', False),
+    )

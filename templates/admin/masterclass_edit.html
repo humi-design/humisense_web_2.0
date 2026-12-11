@@ -17,6 +17,7 @@
 
 {% block content %}
 <form method="POST" enctype="multipart/form-data" id="masterclassForm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {{ form.hidden_tag() }}
     <!-- Tabs -->
     <div class="bg-white rounded-lg shadow mb-6">
