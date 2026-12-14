@@ -40,7 +40,7 @@ class Config:
     # human handoff rather than failing.
     LLM_PROVIDER = os.environ.get('LLM_PROVIDER', 'groq')
     LLM_API_KEY = os.environ.get('LLM_API_KEY', '')
-    LLM_MODEL = os.environ.get('LLM_MODEL', 'llama-3.3-70b-versatile')
+    LLM_MODEL = os.environ.get('LLM_MODEL', 'openai/gpt-oss-120b')
     LLM_BASE_URL = os.environ.get('LLM_BASE_URL', '')
     LLM_MAX_OUTPUT_TOKENS = int(os.environ.get('LLM_MAX_OUTPUT_TOKENS', 260))
     LLM_BRIEF_MAX_TOKENS = int(os.environ.get('LLM_BRIEF_MAX_TOKENS', 700))

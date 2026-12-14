@@ -22,7 +22,9 @@ PROVIDERS = {
     'openrouter': 'https://openrouter.ai/api/v1',
 }
 
-DEFAULT_MODEL = 'llama-3.3-70b-versatile'
+# Groq retired llama-3.3-70b-versatile for free and developer tiers on
+# 2026-08-16; openai/gpt-oss-120b is its published replacement.
+DEFAULT_MODEL = 'openai/gpt-oss-120b'
 
 USER_AGENT = 'Humi/1.0 (+https://humisense.com)'
 
@@ -105,7 +107,11 @@ class LLMService:
                 detail = exc.read().decode('utf-8')[:300]
             except Exception:
                 pass
-            logger.warning('Humi LLM HTTP %s: %s', exc.code, detail)
+            logger.warning('Humi LLM HTTP %s (model=%s): %s', exc.code, self._model, detail)
+            if exc.code == 404:
+                logger.warning(
+                    'Model %r is not available to this account. Check LLM_MODEL '
+                    'against the provider\'s current model list.', self._model)
             raise LLMError('provider returned %s' % exc.code)
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             logger.warning('Humi LLM transport error: %s', exc)
