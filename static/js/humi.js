@@ -425,9 +425,23 @@
         var banner = document.getElementById('consent-banner');
         if (!banner) return;
 
+        var backdrop = document.getElementById('consent-backdrop');
+
+        function show() {
+            banner.hidden = false;
+            if (backdrop) backdrop.hidden = false;
+            var first = banner.querySelector('[data-consent]');
+            if (first) first.focus();
+        }
+
+        function hide() {
+            banner.hidden = true;
+            if (backdrop) backdrop.hidden = true;
+        }
+
         var stored = null;
         try { stored = localStorage.getItem('humi-consent'); } catch (e) {}
-        if (!stored) banner.hidden = false;
+        if (!stored) show();
 
         banner.querySelectorAll('[data-consent]').forEach(function (button) {
             button.addEventListener('click', function () {
@@ -441,9 +455,19 @@
                 if (typeof window.gtag === 'function') {
                     window.gtag('consent', 'update', { analytics_storage: choice });
                 }
-                banner.hidden = true;
+                hide();
             });
         });
+
+        /* Escape dismisses without recording a choice, so the dialog returns on
+           the next visit. Anything that hides the dialog also hides the scrim,
+           which keeps the Humi launcher clickable afterwards. */
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && !banner.hidden) hide();
+        });
+
+        /* The scrim is a backdrop, not a dismiss control: clicking it does
+           nothing so a stray click cannot be mistaken for consent. */
     }
 
     /* ---------------------------------------------------------------

@@ -135,9 +135,11 @@
 
     {% include 'components/masterclass_promotion.html' %}
 
-    <div class="consent" id="consent-banner" role="dialog" aria-live="polite"
-         aria-label="Cookie and analytics preferences" hidden>
-        <p class="consent__text">
+    <div class="consent-backdrop" id="consent-backdrop" hidden></div>
+    <div class="consent" id="consent-banner" role="dialog"
+         aria-modal="true" aria-labelledby="consent-title" aria-describedby="consent-text" hidden>
+        <h2 class="consent__title" id="consent-title">Cookies and analytics</h2>
+        <p class="consent__text" id="consent-text">
             We use analytics cookies to understand how the site is used. Nothing is set until you choose.
             <a href="{{ url_for('cookies') }}">Cookie policy</a>
         </p>
