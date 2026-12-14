@@ -267,6 +267,19 @@ dotfile and `.py` denials are the ones worth having.
 
 ---
 
+## Locale: the C locale is not UTF-8
+
+Shared hosting commonly runs the app under `LC_ALL=C`. Under that locale
+`sys.getfilesystemencoding()` is `ascii`, so `open()` without an explicit
+`encoding=` decodes as ASCII and any UTF-8 byte raises `UnicodeDecodeError`.
+
+This took the site down on the first cPanel boot, at `data/services.json`,
+because that file contains an em dash. Every file read and write in `app.py`
+now passes `encoding='utf-8'`. The security log handler already did.
+
+Any new code that touches a file must do the same. `str.encode()` with no
+argument is safe: it always uses UTF-8 regardless of locale.
+
 ## After the first successful deploy
 
 **Rotate the Gmail App Password** that was committed in `stderr.log`. It is
@@ -301,6 +314,7 @@ credentials right now, and the `.htaccess` from step 8 is not active.
 | Symptom | Check |
 |---|---|
 | White screen, nothing in browser | `stderr.log`; almost always a missing dependency |
+| `UnicodeDecodeError: 'ascii' codec can't decode byte 0xe2` | The host runs under the C locale, so file reads default to ASCII. Fixed in `app.py` by passing `encoding='utf-8'`; if it recurs in new code, the same cause applies |
 | `No module named 'MySQLdb'` | `DATABASE_URL` still says `mysql://` and PyMySQL is not installed |
 | `Could not find a version that satisfies the requirement ...` | Wrong Python version for the pin. Check `python --version`; on 3.9 every pin in `requirements.txt` is already the newest compatible release |
 | `Ignored the following versions that require a different python version` | Same cause. The virtualenv is older than the pin expects |

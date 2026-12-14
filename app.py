@@ -66,8 +66,9 @@ _DUMMY_HASH = generate_password_hash('humisense-dummy-password-for-timing')
 
 def save_json_data(filename, data):
     """Save data to JSON file."""
-    with open(os.path.join('data', f'{filename}.json'), 'w') as f:
-        json.dump(data, f, indent=2)
+    with open(os.path.join('data', f'{filename}.json'), 'w',
+              encoding='utf-8') as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
 
 
 def allowed_image(filename):
@@ -214,7 +215,11 @@ register_humi_admin(app, admin_required)
 def load_data(filename):
     """Load JSON data from data directory."""
     try:
-        with open(os.path.join('data', f'{filename}.json'), 'r') as f:
+        # encoding is explicit because shared hosting often runs under the C
+        # locale, where the default would be ASCII and any UTF-8 content
+        # (an em dash, a currency sign) raises UnicodeDecodeError at import.
+        with open(os.path.join('data', f'{filename}.json'), 'r',
+                  encoding='utf-8') as f:
             return json.load(f)
     except FileNotFoundError:
         return []
@@ -1926,7 +1931,7 @@ def admin_testimonial_delete(testimonial_id):
 # Load team data (hardcoded in about page, we'll create a JSON file)
 def load_team_data():
     try:
-        with open('data/team.json', 'r') as f:
+        with open('data/team.json', 'r', encoding='utf-8') as f:
             return json.load(f)
     except FileNotFoundError:
         return [
