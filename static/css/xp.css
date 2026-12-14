@@ -2534,3 +2534,13 @@
     .xp-standards__card { transition: none; }
     .xp-standards__card:hover { transform: none; }
 }
+
+/* ---- Agent mesh node positions ----
+   These were inline style attributes on the nodes. A CSP that forbids inline
+   style drops the custom properties and every node collapses to the origin,
+   so the positions are declared here instead. */
+.xp-node--pos-input      { --nx: 0%;    --ny: 40%; }
+.xp-node--pos-agentA     { --nx: 36.8%; --ny: 9.5%; }
+.xp-node--pos-supervisor { --nx: 36.8%; --ny: 40%; }
+.xp-node--pos-agentB     { --nx: 36.8%; --ny: 70.5%; }
+.xp-node--pos-output     { --nx: 73.6%; --ny: 40%; }

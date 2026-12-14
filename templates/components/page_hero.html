@@ -57,9 +57,9 @@
     {% if variant == 'kinetic' %}
     <div class="hero__bg" aria-hidden="true">
         <div class="grid-veil"></div>
-        <div class="ambient ambient--blue" style="width:44vw;height:44vw;top:-8%;left:-6%;"></div>
-        <div class="ambient ambient--violet" style="width:38vw;height:38vw;top:2%;right:-4%;"></div>
-        <div class="ambient ambient--amber" style="width:40vw;height:26vw;bottom:-6%;left:32%;"></div>
+        <div class="ambient ambient--blue ambient--hero-1"></div>
+        <div class="ambient ambient--violet ambient--hero-2"></div>
+        <div class="ambient ambient--amber ambient--hero-3"></div>
     </div>
     {% endif %}
 
@@ -100,16 +100,16 @@
             </nav>
             {% endif %}
 
-            {% if eyebrow %}<p class="page-hero__eyebrow page-hero__fade" style="--d:0ms">{{ eyebrow }}</p>{% endif %}
+            {% if eyebrow %}<p class="page-hero__eyebrow page-hero__fade d-0">{{ eyebrow }}</p>{% endif %}
 
             <h1 id="hero-heading" class="page-hero__title" data-hero-title>{{ accentise(title) }}</h1>
 
             {% if lead %}
-            <p class="page-hero__lead page-hero__fade" style="--d:360ms">{{ lead }}</p>
+            <p class="page-hero__lead page-hero__fade d-360">{{ lead }}</p>
             {% endif %}
 
             {% if primary_text or secondary_text %}
-            <div class="page-hero__cta page-hero__fade" style="--d:460ms">
+            <div class="page-hero__cta page-hero__fade d-460">
                 {% if primary_text and primary_url %}
                 <a href="{{ primary_url }}" class="btn btn--primary btn--lg">
                     {{ primary_text }}
@@ -129,11 +129,11 @@
             {% endif %}
 
             {% if note %}
-            <p class="page-hero__note page-hero__fade" style="--d:540ms">{{ note }}</p>
+            <p class="page-hero__note page-hero__fade d-540">{{ note }}</p>
             {% endif %}
 
             {% if meta %}
-            <dl class="page-hero__meta page-hero__fade" style="--d:560ms">
+            <dl class="page-hero__meta page-hero__fade d-560">
                 {% for m in meta %}
                 <div>
                     <dt>{{ m.label }}</dt>
@@ -143,7 +143,7 @@
             </dl>
             {% endif %}
 
-            {% if caller %}<div class="page-hero__caller page-hero__fade" style="--d:620ms">{{ caller() }}</div>{% endif %}
+            {% if caller %}<div class="page-hero__caller page-hero__fade d-620">{{ caller() }}</div>{% endif %}
         </div>
 
         {# --- Variant visual -------------------------------------------- #}
@@ -154,22 +154,22 @@
             <div class="hero-lattice">
                 <svg viewBox="0 0 320 320" role="presentation">
                     <g>
-                        <path class="hero-lattice__link" style="--d:200ms" d="M60 70 L160 160"/>
-                        <path class="hero-lattice__link" style="--d:280ms" d="M160 160 L268 88"/>
-                        <path class="hero-lattice__link" style="--d:360ms" d="M160 160 L70 240"/>
-                        <path class="hero-lattice__link" style="--d:440ms" d="M160 160 L250 250"/>
-                        <path class="hero-lattice__link" style="--d:520ms" d="M60 70 L70 240"/>
-                        <path class="hero-lattice__link" style="--d:600ms" d="M268 88 L250 250"/>
-                        <path class="hero-lattice__link" style="--d:680ms" d="M60 70 L268 88"/>
-                        <path class="hero-lattice__link" style="--d:760ms" d="M70 240 L250 250"/>
+                        <path class="hero-lattice__link d-200" d="M60 70 L160 160"/>
+                        <path class="hero-lattice__link d-280" d="M160 160 L268 88"/>
+                        <path class="hero-lattice__link d-360" d="M160 160 L70 240"/>
+                        <path class="hero-lattice__link d-440" d="M160 160 L250 250"/>
+                        <path class="hero-lattice__link d-520" d="M60 70 L70 240"/>
+                        <path class="hero-lattice__link d-600" d="M268 88 L250 250"/>
+                        <path class="hero-lattice__link d-680" d="M60 70 L268 88"/>
+                        <path class="hero-lattice__link d-760" d="M70 240 L250 250"/>
                     </g>
                     <g>
-                        <circle class="hero-lattice__halo" style="--d:0ms" cx="160" cy="160" r="34" fill="url(#latticeCore)"/>
-                        <circle class="hero-lattice__node" style="--d:520ms" cx="160" cy="160" r="20" fill="#e8b23a"/>
-                        <circle class="hero-lattice__node" style="--d:200ms" cx="60" cy="70" r="9" fill="#e8b23a"/>
-                        <circle class="hero-lattice__node" style="--d:300ms" cx="268" cy="88" r="9" fill="#e8722e"/>
-                        <circle class="hero-lattice__node" style="--d:400ms" cx="70" cy="240" r="9" fill="#d63a7e"/>
-                        <circle class="hero-lattice__node" style="--d:500ms" cx="250" cy="250" r="9" fill="#7b4dff"/>
+                        <circle class="hero-lattice__halo d-0" cx="160" cy="160" r="34" fill="url(#latticeCore)"/>
+                        <circle class="hero-lattice__node d-520" cx="160" cy="160" r="20" fill="#e8b23a"/>
+                        <circle class="hero-lattice__node d-200" cx="60" cy="70" r="9" fill="#e8b23a"/>
+                        <circle class="hero-lattice__node d-300" cx="268" cy="88" r="9" fill="#e8722e"/>
+                        <circle class="hero-lattice__node d-400" cx="70" cy="240" r="9" fill="#d63a7e"/>
+                        <circle class="hero-lattice__node d-500" cx="250" cy="250" r="9" fill="#7b4dff"/>
                     </g>
                     <defs>
                         <radialGradient id="latticeCore">
@@ -283,9 +283,9 @@
             {% elif variant == 'signal' %}
             <div>
                 <div class="hero-signal">
-                    <div class="hero-signal__ring hero-signal__ring--1" style="--d:200ms"></div>
-                    <div class="hero-signal__ring hero-signal__ring--2" style="--d:320ms"></div>
-                    <div class="hero-signal__ring hero-signal__ring--3" style="--d:440ms"></div>
+                    <div class="hero-signal__ring hero-signal__ring--1 d-200"></div>
+                    <div class="hero-signal__ring hero-signal__ring--2 d-320"></div>
+                    <div class="hero-signal__ring hero-signal__ring--3 d-440"></div>
                     <div class="hero-signal__pulse"></div>
                     <div class="hero-signal__core">
                         <small>Reply</small>
