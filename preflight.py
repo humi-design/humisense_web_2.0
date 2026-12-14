@@ -28,11 +28,21 @@ def record(status, name, detail=''):
 
 
 def check_python():
-    if sys.version_info < (3, 9):
+    version = sys.version_info
+    if version < (3, 9):
         record(BAD, 'python', 'Python %s is too old; the app needs 3.9+' %
                sys.version.split()[0])
-    else:
-        record(OK, 'python', sys.version.split()[0])
+        return
+    if version < (3, 10):
+        # requirements.txt is pinned to the last releases that support 3.9, so
+        # the app runs, but 3.9 stopped receiving security patches in October
+        # 2025 and one dependency pin carries an unfixed CVE as a result.
+        record(WARN, 'python', '%s. Python 3.9 is end-of-life (no security '
+                              'patches since October 2025). Move the app to '
+                              '3.11 or newer when the host allows.'
+               % sys.version.split()[0])
+        return
+    record(OK, 'python', sys.version.split()[0])
 
 
 def check_imports():
@@ -53,15 +63,30 @@ def check_imports():
 
 
 def check_env_file():
-    path = os.environ.get('HUMISENSE_ENV_FILE') or os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), '.env')
-    if not os.path.exists(path):
-        record(BAD, 'env file', '%s does not exist' % path)
-        return None
-    record(OK, 'env file', path)
+    """Resolve configuration the way the app does, then report what is missing.
 
-    from dotenv import load_dotenv
-    load_dotenv(path)
+    A .env file is optional: cPanel's environment variable panel is a valid
+    source on its own. What must not pass is a HUMISENSE_ENV_FILE that points
+    at nothing, because load_dotenv returns False without raising and the site
+    still boots - mail and the chatbot then fail silently at request time.
+    """
+    explicit = os.environ.get('HUMISENSE_ENV_FILE')
+    default = os.path.join(os.path.dirname(os.path.abspath(__file__)), '.env')
+    path = explicit or default
+
+    if os.path.exists(path):
+        from dotenv import load_dotenv
+        load_dotenv(path)
+        record(OK, 'env file', path)
+    elif explicit:
+        record(BAD, 'env file',
+               'HUMISENSE_ENV_FILE points at %s, which does not exist. The app '
+               'would still boot, then fail on mail and chatbot at request '
+               'time. Fix the path or unset it.' % explicit)
+    else:
+        record(WARN, 'env file',
+               'no .env at %s. Fine if every variable is set in the cPanel '
+               'panel; otherwise create the file.' % default)
 
     key = os.environ.get('SECRET_KEY', '')
     if len(key) < 32:

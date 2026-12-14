@@ -66,8 +66,9 @@ _DUMMY_HASH = generate_password_hash('humisense-dummy-password-for-timing')
 
 def save_json_data(filename, data):
     """Save data to JSON file."""
-    with open(os.path.join('data', f'{filename}.json'), 'w') as f:
-        json.dump(data, f, indent=2)
+    with open(os.path.join('data', f'{filename}.json'), 'w',
+              encoding='utf-8') as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
 
 
 def allowed_image(filename):
@@ -214,7 +215,11 @@ register_humi_admin(app, admin_required)
 def load_data(filename):
     """Load JSON data from data directory."""
     try:
-        with open(os.path.join('data', f'{filename}.json'), 'r') as f:
+        # encoding is explicit because shared hosting often runs under the C
+        # locale, where the default would be ASCII and any UTF-8 content
+        # (an em dash, a currency sign) raises UnicodeDecodeError at import.
+        with open(os.path.join('data', f'{filename}.json'), 'r',
+                  encoding='utf-8') as f:
             return json.load(f)
     except FileNotFoundError:
         return []
@@ -1070,31 +1075,41 @@ def add_seo_headers(response):
     # remove whole classes of injection: object embedding, foreign framing,
     # off-site form targets, base-tag hijacking.
     #
-    # script-src and style-src stay in report-only for now. The templates carry
-    # 17 inline <script> blocks, 43 inline on* handlers and 118 style
-    # attributes, so enforcing them today would break navigation, the Humi
-    # widget and the hero animations. The report-only policy is the exact
-    # policy to enforce once those move to external files.
+    # script-src and style-src allow 'unsafe-inline' because the templates
+    # carry inline <script> blocks, on* handlers and style attributes. Without
+    # it, default-src 'self' is the fallback for script-src and the browser
+    # blocks every inline script: navigation, the Humi widget and the hero
+    # animations all stop. Enforcing a policy the site does not satisfy is
+    # worse than not enforcing one, because the failure is silent.
+    #
+    # The report-only header below is the target policy: identical, minus
+    # 'unsafe-inline'. Browsers send violations to the report endpoint, which
+    # is what makes the migration to external files measurable.
     _csp_enforced = (
         "default-src 'self'; "
         "base-uri 'self'; "
         "object-src 'none'; "
         "frame-ancestors 'self'; "
         "form-action 'self'; "
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval' "
+        "https://www.googletagmanager.com https://cdn.tailwindcss.com "
+        "https://cdnjs.cloudflare.com; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com "
+        "https://cdnjs.cloudflare.com https://cdn.tailwindcss.com; "
         "img-src 'self' data: https:; "
         "font-src 'self' https://fonts.gstatic.com data:; "
         "connect-src 'self' https://www.google-analytics.com "
-        "https://region1.google-analytics.com; "
+        "https://region1.google-analytics.com "
+        "https://www.googletagmanager.com; "
         "frame-src 'self' https://www.googletagmanager.com; "
         "manifest-src 'self'; "
         "upgrade-insecure-requests"
     )
     _csp_report_only = (
-        "script-src 'self' 'unsafe-inline' 'unsafe-eval' "
-        "https://www.googletagmanager.com https://cdn.tailwindcss.com "
-        "https://cdnjs.cloudflare.com; "
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com "
-        "https://cdnjs.cloudflare.com"
+        "script-src 'self' https://www.googletagmanager.com "
+        "https://cdn.tailwindcss.com https://cdnjs.cloudflare.com; "
+        "style-src 'self' https://fonts.googleapis.com https://cdnjs.cloudflare.com "
+        "https://cdn.tailwindcss.com"
     )
     response.headers.setdefault('Content-Security-Policy', _csp_enforced)
     response.headers.setdefault(
@@ -1926,7 +1941,7 @@ def admin_testimonial_delete(testimonial_id):
 # Load team data (hardcoded in about page, we'll create a JSON file)
 def load_team_data():
     try:
-        with open('data/team.json', 'r') as f:
+        with open('data/team.json', 'r', encoding='utf-8') as f:
             return json.load(f)
     except FileNotFoundError:
         return [

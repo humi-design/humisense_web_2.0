@@ -1,11 +1,21 @@
+# Target interpreter: Python 3.9 or newer. Every pin below is the newest
+# release that still supports 3.9, because cPanel commonly ships 3.9.
+# python-dotenv 1.2.2+ requires 3.10, which fails on a 3.9 virtualenv with
+# "Ignored the following versions that require a different python version".
+# If the host offers 3.11, prefer it: 3.9 stopped receiving security
+# patches in October 2025.
 Flask==3.1.3
 Flask-SQLAlchemy==3.1.1
 Flask-WTF==1.2.1
 Flask-Login==0.6.3
 Flask-Migrate==4.0.5
 WTForms==3.1.1
-email-validator==2.1.0
-python-dotenv==1.2.2
+email-validator==2.3.0
+# 1.2.1 is the last release supporting Python 3.9. It carries CVE-2026-28684
+# (symlink following in set_key/unset_key). This app only calls load_dotenv, so
+# the vulnerable functions are never reached. Drop this pin for 1.2.2+ as soon
+# as the host offers Python 3.10 or newer.
+python-dotenv==1.2.1
 gunicorn==22.0.0
 cryptography==51.0.1
 PyMySQL==1.1.1
