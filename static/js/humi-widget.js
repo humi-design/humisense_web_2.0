@@ -472,7 +472,10 @@
     function post(path, payload) {
         return fetch(apiBase + path, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            },
             credentials: 'same-origin',
             body: JSON.stringify(payload)
         }).then(function (res) {

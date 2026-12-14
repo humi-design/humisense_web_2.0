@@ -39,6 +39,7 @@
                     {% endwith %}
                     
                     <form id="contact-form" method="POST" action="{{ url_for('contact') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
                             <div class="form-group">
                                 <label for="name" class="form-label">Full Name *</label>

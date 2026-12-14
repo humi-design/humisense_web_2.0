@@ -58,6 +58,7 @@
                 </td>
                 <td class="px-5 py-3 align-top">
                     <form action="{{ url_for('admin_humi_lead_status', lead_id=lead.id) }}" method="POST" class="flex flex-col gap-1">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <select name="status" class="text-xs border border-gray-300 rounded px-2 py-1">
                             {% for s in statuses %}
                             <option value="{{ s }}" {% if lead.status == s %}selected{% endif %}>{{ s }}</option>

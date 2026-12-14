@@ -8,3 +8,6 @@ logs/
 cookies.txt
 tmp/
 .DS_Store
+
+# Holds the SQLite database, including encrypted stored secrets
+instance/
