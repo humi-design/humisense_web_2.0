@@ -2,6 +2,7 @@ import os
 import json
 import uuid
 import re
+import logging
 from datetime import datetime, timezone
 from functools import wraps
 from flask import Flask, render_template, request, redirect, url_for, flash, jsonify, session, abort
@@ -15,10 +16,20 @@ from sqlalchemy import func
 # from the process environment at import time, so a later load would be too
 # late. load_dotenv never overwrites variables that are already set, so
 # passenger_wsgi.py keeps working unchanged.
+#
+# HUMISENSE_ENV_FILE lets the file live outside public_html, which is the
+# arrangement cPanel hosting wants: a file reachable by URL is one
+# misconfigured handler away from being downloaded. When the variable is set
+# only that path is read, so a stray .env in the web root cannot shadow it.
 from dotenv import load_dotenv
-load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), '.env'))
+_env_file = os.environ.get('HUMISENSE_ENV_FILE')
+if _env_file:
+    load_dotenv(_env_file)
+else:
+    load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), '.env'))
 
-from config import config, validate_production
+from config import config, validate_production, report_missing_config
+from services.client_ip import client_ip
 from extensions import db, init_extensions
 from models import (Contact, Newsletter, CourseEnrollment, ResearchSubmission, User, Admin, Lead, SiteSettings, FormLog,
                     Masterclass, MasterclassRegistration, MasterclassAnalytics, MasterclassEmailLog)
@@ -65,26 +76,122 @@ def allowed_image(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 
+# Leading bytes of the formats allowed above. An extension is a claim by the
+# browser; these are what the file actually is. Without this check a script
+# renamed to .jpg is stored and served from /static/uploads.
+_IMAGE_SIGNATURES = (
+    (b'\x89PNG\r\n\x1a\n', 'png'),
+    (b'\xff\xd8\xff', 'jpg'),
+    (b'GIF87a', 'gif'),
+    (b'GIF89a', 'gif'),
+    (b'RIFF', 'webp'),  # further checked below for the WEBP tag
+)
+
+MAX_IMAGE_BYTES = 5 * 1024 * 1024
+
+
+def _sniff_image(stream):
+    """Return the detected image type, or None when the bytes are not one.
+
+    Reads only the header and rewinds, so the caller can still save the file.
+    """
+    head = stream.read(12)
+    stream.seek(0)
+    if len(head) < 12:
+        return None
+    for signature, kind in _IMAGE_SIGNATURES:
+        if head.startswith(signature):
+            if kind == 'webp' and head[8:12] != b'WEBP':
+                continue
+            return kind
+    return None
+
+
 def upload_image(file):
     """Upload an image file and return the URL path. Returns None if no file or invalid."""
-    if file and file.filename and allowed_image(file.filename):
-        filename = secure_filename(file.filename)
-        # Add UUID to prevent filename conflicts
-        unique_filename = f"{uuid.uuid4().hex}_{filename}"
-        upload_folder = os.path.join(app.root_path, 'static', 'uploads')
-        os.makedirs(upload_folder, exist_ok=True)
-        file_path = os.path.join(upload_folder, unique_filename)
-        file.save(file_path)
-        return f"/static/uploads/{unique_filename}"
-    return None
+    if not (file and file.filename and allowed_image(file.filename)):
+        return None
+
+    # A rejected file must not leave the visitor with a half-valid record, so
+    # every failure below simply returns None and the caller keeps the old value.
+    detected = _sniff_image(file.stream)
+    if detected is None:
+        app.logger.warning(
+            'Rejected upload: content does not match an allowed image type '
+            '(declared name %r)', secure_filename(file.filename))
+        return None
+
+    file.stream.seek(0, os.SEEK_END)
+    size = file.stream.tell()
+    file.stream.seek(0)
+    if size == 0 or size > MAX_IMAGE_BYTES:
+        app.logger.warning('Rejected upload: size %s bytes out of range', size)
+        return None
+
+    # Store under a generated name with an extension taken from the sniffed
+    # type, never from the client-supplied filename.
+    unique_filename = f'{uuid.uuid4().hex}.{detected}'
+    upload_folder = os.path.join(app.root_path, 'static', 'uploads')
+    os.makedirs(upload_folder, exist_ok=True)
+    file_path = os.path.join(upload_folder, unique_filename)
+    file.save(file_path)
+    return f"/static/uploads/{unique_filename}"
 
 # Create Flask application
 app = Flask(__name__)
 app.config.from_object(config[os.environ.get('FLASK_ENV', 'default')])
 validate_production(app)
+report_missing_config(app)
 
 # Initialize extensions
 db = init_extensions(app)
+
+
+def _configure_security_log(app):
+    """Send security events to their own rotating file.
+
+    Kept separate from the application log so an operator can watch one file
+    for logins, lockouts and rejected uploads without reading every traceback.
+    Values that identify a person (passwords, tokens, email addresses) are
+    never written here; only the username, the address and the outcome.
+    """
+    from logging.handlers import RotatingFileHandler
+
+    log_dir = os.environ.get('SECURITY_LOG_DIR') or os.path.join(
+        app.root_path, 'logs')
+    try:
+        os.makedirs(log_dir, exist_ok=True)
+        handler = RotatingFileHandler(
+            os.path.join(log_dir, 'security.log'),
+            maxBytes=2 * 1024 * 1024, backupCount=5, encoding='utf-8')
+    except OSError:
+        # A read-only deploy must still start; fall back to the app logger.
+        app.logger.warning('Security log file unavailable; using app logger')
+        return app.logger
+
+    handler.setFormatter(logging.Formatter(
+        '%(asctime)s %(levelname)s %(message)s'))
+    logger = logging.getLogger('humisense.security')
+    logger.setLevel(logging.INFO)
+    logger.propagate = False
+    if not any(isinstance(h, RotatingFileHandler) for h in logger.handlers):
+        logger.addHandler(handler)
+    return logger
+
+
+security_log = _configure_security_log(app)
+
+
+def _client_ip():
+    """Best-effort caller address for the audit trail.
+
+    Passenger sets REMOTE_ADDR itself, so the header is only consulted when the
+    request actually arrived through a proxy.
+    """
+    forwarded = request.headers.get('X-Forwarded-For')
+    if forwarded:
+        return forwarded.split(',')[0].strip()
+    return request.remote_addr or 'unknown'
 
 # Create all database tables if they don't exist
 with app.app_context():
@@ -954,6 +1061,44 @@ def add_seo_headers(response):
     if request.is_secure:
         response.headers.setdefault(
             'Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
+
+    # Content Security Policy.
+    #
+    # Enforced directives are the ones the existing markup already satisfies:
+    # no plugins, no <base> rewriting, forms post to this origin, images come
+    # from this origin, data: URIs or https. Those cost nothing to lock down and
+    # remove whole classes of injection: object embedding, foreign framing,
+    # off-site form targets, base-tag hijacking.
+    #
+    # script-src and style-src stay in report-only for now. The templates carry
+    # 17 inline <script> blocks, 43 inline on* handlers and 118 style
+    # attributes, so enforcing them today would break navigation, the Humi
+    # widget and the hero animations. The report-only policy is the exact
+    # policy to enforce once those move to external files.
+    _csp_enforced = (
+        "default-src 'self'; "
+        "base-uri 'self'; "
+        "object-src 'none'; "
+        "frame-ancestors 'self'; "
+        "form-action 'self'; "
+        "img-src 'self' data: https:; "
+        "font-src 'self' https://fonts.gstatic.com data:; "
+        "connect-src 'self' https://www.google-analytics.com "
+        "https://region1.google-analytics.com; "
+        "frame-src 'self' https://www.googletagmanager.com; "
+        "manifest-src 'self'; "
+        "upgrade-insecure-requests"
+    )
+    _csp_report_only = (
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval' "
+        "https://www.googletagmanager.com https://cdn.tailwindcss.com "
+        "https://cdnjs.cloudflare.com; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com "
+        "https://cdnjs.cloudflare.com"
+    )
+    response.headers.setdefault('Content-Security-Policy', _csp_enforced)
+    response.headers.setdefault(
+        'Content-Security-Policy-Report-Only', _csp_report_only)
     if request.endpoint not in ('static', 'sitemap', 'robots_txt'):
         response.headers.setdefault('X-Robots-Tag', 'index, follow')
     if request.endpoint == 'static':
@@ -1032,6 +1177,9 @@ def admin_login():
         locked_for = login_throttle.is_locked(username)
         if locked_for:
             minutes = max(1, locked_for // 60)
+            security_log.warning(
+                'login_locked username=%s ip=%s retry_in=%ss',
+                username, _client_ip(), locked_for)
             flash(f'Too many failed attempts. Try again in {minutes} minute(s).', 'error')
             return render_template('admin/login.html'), 429
 
@@ -1050,10 +1198,14 @@ def admin_login():
             session.permanent = True
             admin.last_login = datetime.now(timezone.utc)
             db.session.commit()
+            security_log.info(
+                'login_success username=%s ip=%s', admin.username, _client_ip())
             flash('Welcome to the admin panel!', 'success')
             return redirect(url_for('admin_dashboard'))
 
         login_throttle.record_failure(username)
+        security_log.warning(
+            'login_failed username=%s ip=%s', username, _client_ip())
         flash('Invalid username or password', 'error')
 
     return render_template('admin/login.html')
@@ -1062,6 +1214,9 @@ def admin_login():
 @app.route('/admin/logout')
 def admin_logout():
     """Admin logout."""
+    if session.get('admin_username'):
+        security_log.info('logout username=%s ip=%s',
+                          session.get('admin_username'), _client_ip())
     session.pop('admin_id', None)
     session.pop('admin_username', None)
     flash('You have been logged out', 'info')

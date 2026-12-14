@@ -9,6 +9,7 @@ import json
 import logging
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 logger = logging.getLogger(__name__)
@@ -29,6 +30,19 @@ USER_AGENT = 'Humi/1.0 (+https://humisense.com)'
 
 class LLMError(Exception):
     """Raised when the provider cannot return a usable completion."""
+
+
+def _validated_base_url(url):
+    """Accept only http(s) endpoints for the LLM provider.
+
+    urllib also speaks file:// and ftp://. A misconfigured or tampered
+    LLM_BASE_URL of file:///etc/passwd would otherwise make the chatbot read
+    local files and return them in its reply.
+    """
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme not in ('http', 'https') or not parsed.netloc:
+        raise LLMError('LLM_BASE_URL must be an http(s) URL')
+    return url
 
 
 class LLMService:
@@ -57,7 +71,7 @@ class LLMService:
         self._temperature = float(app.config.get('LLM_TEMPERATURE') or 0.4)
         self._timeout = int(app.config.get('LLM_TIMEOUT') or 25)
         base = app.config.get('LLM_BASE_URL') or PROVIDERS.get(self._provider)
-        self._base_url = (base or PROVIDERS['groq']).rstrip('/')
+        self._base_url = _validated_base_url((base or PROVIDERS['groq']).rstrip('/'))
 
     @property
     def configured(self):
@@ -97,7 +111,8 @@ class LLMService:
 
         started = time.time()
         try:
-            with urllib.request.urlopen(request, timeout=self._timeout) as response:
+            # Scheme is pinned to http(s) in _validated_base_url at construction.
+            with urllib.request.urlopen(request, timeout=self._timeout) as response:  # nosec B310
                 body = response.read().decode('utf-8')
         except urllib.error.HTTPError as exc:
             detail = ''

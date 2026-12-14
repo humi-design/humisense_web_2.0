@@ -16,6 +16,7 @@ from services.humi import conversation
 from services.humi.leads import notify as notify_lead
 from services.humi.llm import llm
 from services.form_service import FormService
+from services.client_ip import client_ip
 
 logger = logging.getLogger(__name__)
 
@@ -40,11 +41,14 @@ def _client_key():
     The session id is the primary key because it is what the conversation is
     bound to; the IP is only a fallback for a client that sends no session.
     """
-    payload = request.get_json(silent=True) or {}
-    sid = payload.get('session_id')
+    # Keyed on the signed Flask session plus the address. The client-supplied
+    # session_id is deliberately ignored: it is attacker-controlled, so a script
+    # could rotate it per request and never hit a limit.
+    sid = session.get(_SESSION_KEY)
+    ip = client_ip()
     if sid:
-        return 's:' + str(sid)[:64]
-    return 'i:' + (request.remote_addr or 'unknown')
+        return 's:' + str(sid)[:64] + '|' + ip
+    return 'i:' + ip
 
 
 def _rate_limit_store():
@@ -81,6 +85,53 @@ def _payload():
     return data if isinstance(data, dict) else {}
 
 
+# --- Conversation ownership -------------------------------------------------
+# A conversation id is a bearer token: whoever sends it gets the transcript.
+# The id alone must therefore not be enough, because ids travel in JSON bodies,
+# browser history and shared links. The visitor's signed Flask session records
+# which conversation it created, and only that session can read it back.
+
+_SESSION_KEY = 'humi_session_id'
+
+
+def _claimed_session_id():
+    """The conversation this browser session owns, if any."""
+    return session.get(_SESSION_KEY)
+
+
+def _claim(conversation):
+    """Bind a conversation to this browser session."""
+    session[_SESSION_KEY] = conversation.session_id
+    session.modified = True
+    return conversation
+
+
+def _owned_conversation(session_id):
+    """Return the conversation only when this browser session owns it."""
+    claimed = _claimed_session_id()
+    if not claimed or not session_id or session_id != claimed:
+        return None
+    return HumiConversation.query.filter_by(session_id=claimed).first()
+
+
+def _conversation_for(data):
+    """Resolve the caller's conversation, creating one on first contact.
+
+    A session that presents an id it does not own is given a fresh
+    conversation rather than an error: the visitor may simply have an old id
+    in local storage from before the session cookie existed.
+    """
+    owned = _owned_conversation(data.get('session_id'))
+    if owned is not None:
+        return owned
+    if _claimed_session_id():
+        existing = HumiConversation.query.filter_by(
+            session_id=_claimed_session_id()).first()
+        if existing is not None:
+            return existing
+    return _claim(conversation.get_or_create(None))
+
+
 @bp.post('/message')
 def humi_message():
     """One conversational turn. Exactly one model call on the happy path."""
@@ -101,7 +152,7 @@ def humi_message():
             'message': 'That message is a little long. Could you shorten it?',
         }), 413
 
-    conv = conversation.get_or_create(data.get('session_id'))
+    conv = _conversation_for(data)
 
     # Capture contact details before the model call: if the provider is rate
     # limited or down, the visitor's email must still reach the team.
@@ -171,7 +222,7 @@ def humi_history():
     sid = data.get('session_id')
     if not sid:
         return jsonify({'success': True, 'messages': []})
-    conv = HumiConversation.query.filter_by(session_id=sid).first()
+    conv = _owned_conversation(sid)
     if not conv:
         return jsonify({'success': True, 'messages': []})
     return jsonify({'success': True, 'messages': conversation.history(conv)})
@@ -184,7 +235,7 @@ def humi_reset():
     data = _payload()
     sid = data.get('session_id')
     if sid:
-        conv = HumiConversation.query.filter_by(session_id=sid).first()
+        conv = _owned_conversation(sid)
         if conv:
             conv.conversation_state = '{}'
             db.session.commit()
@@ -198,7 +249,7 @@ def humi_brief():
         return jsonify({'success': False, 'message': 'Please wait a moment.'}), 429
 
     data = _payload()
-    conv = conversation.get_or_create(data.get('session_id'))
+    conv = _conversation_for(data)
 
     try:
         brief = conversation.generate_brief(conv)
@@ -257,7 +308,7 @@ def humi_lead():
         return jsonify({'success': False,
                         'message': 'That phone number does not look right.'}), 400
 
-    conv = conversation.get_or_create(data.get('session_id'))
+    conv = _conversation_for(data)
 
     clean = {
         'name': FormService.sanitize_input(name),
@@ -311,7 +362,7 @@ def humi_booking():
             'message': 'Please confirm we may contact you about this.',
         }), 400
 
-    conv = conversation.get_or_create(data.get('session_id'))
+    conv = _conversation_for(data)
     clean = {
         'name': FormService.sanitize_input(data.get('name') or ''),
         'email': (data.get('email') or '').strip(),

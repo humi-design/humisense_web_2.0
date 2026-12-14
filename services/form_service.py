@@ -9,6 +9,7 @@ import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from datetime import datetime
+from services.client_ip import client_ip
 from flask import request
 from models import Lead, FormLog, SiteSettings
 from extensions import db
@@ -23,10 +24,8 @@ class FormService:
     
     @classmethod
     def get_client_ip(cls):
-        """Get client IP address from request."""
-        if request.environ.get('HTTP_X_FORWARDED_FOR'):
-            return request.environ['HTTP_X_FORWARDED_FOR'].split(',')[0].strip()
-        return request.environ.get('REMOTE_ADDR', '0.0.0.0')
+        """Get the caller address. See services/client_ip.py for the rules."""
+        return client_ip()
     
     @classmethod
     def sanitize_input(cls, text):
