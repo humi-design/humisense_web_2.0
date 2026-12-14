@@ -1,13 +1,42 @@
+# --- Python ---
 __pycache__/
 *.py[cod]
-*.db
-.env
+*.so
 venv/
-logs/
-*.log
-cookies.txt
-tmp/
-.DS_Store
+.venv/
 
-# Holds the SQLite database, including encrypted stored secrets
+# --- Local configuration and secrets ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+credentials*
+secrets*
+.htpasswd
+
+# --- Data and logs (may contain personal data or credentials) ---
+*.db
+*.sqlite3
 instance/
+*.log
+logs/
+tmp/
+cookies.txt
+
+# --- Backups and dumps ---
+*.bak
+*.backup
+*.old
+*.orig
+*.zip
+*.tar.gz
+*.sql
+!database_schema.sql
+*.dump
+
+# --- Editor / OS ---
+.DS_Store
+.idea/
+.vscode/

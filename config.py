@@ -47,6 +47,12 @@ class Config:
     MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16MB max upload
     UPLOAD_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static', 'uploads')
 
+    # X-Forwarded-For is client-written. Only honour it when a proxy that
+    # overwrites it sits in front of the app, otherwise a caller can pick its
+    # own rate-limit bucket and audit address. See services/client_ip.py.
+    TRUST_PROXY_HEADERS = os.environ.get(
+        'TRUST_PROXY_HEADERS', 'false').lower() == 'true'
+
     # --- Humi (AI Business Concierge) -------------------------------------
     # One model, one call per turn. Everything is env-driven so the provider
     # can be swapped without touching code. No key means Humi degrades to a
@@ -118,3 +124,30 @@ def validate_production(app):
             'Generate a key with: python -c "import secrets; '
             'print(secrets.token_hex(32))"'
         )
+
+
+# Features that stop working silently when their configuration is absent. Each
+# entry is (label, config key). A missing value is reported once at startup
+# rather than surfacing as a failed email or a chatbot that answers nothing.
+REQUIRED_IN_PRODUCTION = (
+    ('LLM_API_KEY', 'LLM_API_KEY'),
+    ('MAIL_USERNAME', 'MAIL_USERNAME'),
+    ('MAIL_PASSWORD', 'MAIL_PASSWORD'),
+)
+
+
+def report_missing_config(app):
+    """Warn about absent optional configuration without refusing to boot.
+
+    The site serves its public pages without these; only email delivery and
+    the Humi chatbot degrade. A hard failure would take the whole site down for
+    a missing chatbot key, so this warns instead.
+    """
+    missing = [
+        label for label, key in REQUIRED_IN_PRODUCTION
+        if not app.config.get(key)
+    ]
+    if missing:
+        app.logger.warning(
+            'Missing configuration: %s. Email delivery or the Humi chatbot '
+            'will be unavailable until these are set.', ', '.join(missing))

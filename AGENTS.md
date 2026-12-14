@@ -216,3 +216,36 @@ ratio instead.
 - **Login throttling** lives in `services/login_throttle.py`; call
   `is_locked` / `record_failure` / `record_success` for any new login surface.
 - Do not log credentials, tokens or recipient addresses.
+- **Security headers** are set in one place: the `after_request` hook in
+  `app.py`. It sends `X-Content-Type-Options`, `X-Frame-Options`,
+  `Referrer-Policy`, `Permissions-Policy`, HSTS on HTTPS, and the CSP pair.
+  `Content-Security-Policy` is enforced for `default-src`, `object-src`,
+  `frame-ancestors`, `form-action` and `base-uri`. `script-src` and `style-src`
+  are **report-only** because the templates still carry inline `<script>` blocks,
+  inline `on*` handlers and `style` attributes. Before enforcing them, move
+  those to external files in `static/js` / `static/css`, then merge the
+  report-only policy into the enforced one. Adding a new external script or
+  stylesheet host means adding it to both policies.
+- **Uploads are validated by content, not name.** `upload_image()` in `app.py`
+  sniffs the magic bytes, caps the size at 5MB, and writes a generated filename
+  whose extension comes from the detected type. An extension check alone lets a
+  script renamed `.jpg` be stored and served from `static/uploads`.
+- **Security events** are written to `logs/security.log` through
+  `security_log` (`login_success`, `login_failed`, `login_locked`, `logout`).
+  Add an event for any new authentication or destructive admin action. Never
+  pass a password, token or address into it.
+- **Humi conversations are bound to the browser session.** A `session_id` is a
+  bearer token, so `_conversation_for()` / `_owned_conversation()` in
+  `services/humi/routes.py` resolve it only when the signed Flask session holds
+  the matching id. Never load a conversation straight from a client-supplied id.
+  Rate limiting keys off the session plus the address, never the client id.
+- **`.env` may live outside the web root.** Set `HUMISENSE_ENV_FILE` to an
+  absolute path to keep credentials out of a URL-reachable directory; the loader
+  then ignores any `.env` in the project root.
+- **Nothing that can hold a secret is committed.** `.gitignore` covers logs,
+  databases, `instance/`, backups and `.env*`. A `stderr.log` with a live SMTP
+  password was once committed; treat any tracked log as a credential leak.
+- **`.htaccess` is not in the repo.** `htaccess.example` holds the
+  Apache/LiteSpeed rules (deny dotfiles and `*.py`, no directory listing,
+  uploads never executable). Copy it to `.htaccess` only after confirming the
+  host honours it; Namecheap runs LiteSpeed and a bad directive returns 500.
