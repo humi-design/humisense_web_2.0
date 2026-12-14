@@ -33,7 +33,7 @@ cPanel → **Setup Python App** → Create Application.
 
 | Field | Value |
 |---|---|
-| Python version | 3.11 or newer |
+| Python version | **3.11 or newer if offered.** 3.9 works but is end-of-life |
 | Application root | `humisense_web_2.0` |
 | Application URL | `humisense.com` |
 | Application startup file | `passenger_wsgi.py` |
@@ -42,6 +42,21 @@ Do not point the application root at `public_html` itself if you can avoid
 it. Keeping code outside the document root is what makes `.env`, `app.py` and
 the database unreadable from a browser. If the host forces `public_html`,
 `htaccess.example` becomes mandatory, not optional.
+
+### Python version: 3.9 works, 3.11 is better
+
+`requirements.txt` is pinned to the newest releases that still support 3.9,
+because cPanel commonly offers only 3.9. Two consequences:
+
+- **Python 3.9 stopped receiving security patches in October 2025.** It is
+  end-of-life, so a vulnerability in the interpreter itself will not be fixed.
+- `python-dotenv` cannot be upgraded past 1.2.1 on 3.9, and 1.2.1 carries
+  CVE-2026-28684. The vulnerable functions are `set_key()` and `unset_key()`;
+  this app only calls `load_dotenv()`, so the flaw is not reachable here. That
+  is a mitigation, not a fix.
+
+If the host offers 3.11 or newer, choose it and raise the `python-dotenv` pin to
+1.2.2+. If the picker only shows 3.9, the app runs correctly — plan to move.
 
 ## 2. Install dependencies
 
@@ -235,6 +250,8 @@ credentials right now, and the `.htaccess` from step 8 is not active.
 |---|---|
 | White screen, nothing in browser | `stderr.log`; almost always a missing dependency |
 | `No module named 'MySQLdb'` | `DATABASE_URL` still says `mysql://` and PyMySQL is not installed |
+| `Could not find a version that satisfies the requirement ...` | Wrong Python version for the pin. Check `python --version`; on 3.9 every pin in `requirements.txt` is already the newest compatible release |
+| `Ignored the following versions that require a different python version` | Same cause. The virtualenv is older than the pin expects |
 | `Unknown column` | Schema drift. Run `preflight.py`, apply the migration |
 | `Access denied ... (using password: YES)` | Password has a symbol that broke the URL, or the user is not granted on `localhost` |
 | `MySQL server has gone away` | Pool settings; `pool_pre_ping` and `pool_recycle` in `config.py` |

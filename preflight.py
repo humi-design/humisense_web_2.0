@@ -28,11 +28,21 @@ def record(status, name, detail=''):
 
 
 def check_python():
-    if sys.version_info < (3, 9):
+    version = sys.version_info
+    if version < (3, 9):
         record(BAD, 'python', 'Python %s is too old; the app needs 3.9+' %
                sys.version.split()[0])
-    else:
-        record(OK, 'python', sys.version.split()[0])
+        return
+    if version < (3, 10):
+        # requirements.txt is pinned to the last releases that support 3.9, so
+        # the app runs, but 3.9 stopped receiving security patches in October
+        # 2025 and one dependency pin carries an unfixed CVE as a result.
+        record(WARN, 'python', '%s. Python 3.9 is end-of-life (no security '
+                              'patches since October 2025). Move the app to '
+                              '3.11 or newer when the host allows.'
+               % sys.version.split()[0])
+        return
+    record(OK, 'python', sys.version.split()[0])
 
 
 def check_imports():
