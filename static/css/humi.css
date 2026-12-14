@@ -2156,33 +2156,54 @@ main > .min-h-screen { min-height: calc(100svh - var(--nav-h)); }
     .scroll-cue__track::after { display: none; }
 }
 
-/* --- Consent banner ----------------------------------------------------- */
+/* --- Consent modal ------------------------------------------------------- */
+
+/* Centred dialog with a scrim. The stack is deliberate: the scrim and dialog
+   sit above the Humi launcher (9000) so the launcher cannot float over the
+   dialog, and the launcher returns once the dialog is dismissed. */
+.consent-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9500;
+    background: color-mix(in srgb, var(--ink) 45%, transparent);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+}
+
+.consent-backdrop[hidden] { display: none; }
 
 .consent {
     position: fixed;
-    z-index: 960;
-    right: var(--gutter);
-    bottom: var(--gutter);
-    left: var(--gutter);
-    max-width: 34rem;
-    margin-left: auto;
+    z-index: 9600;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(34rem, calc(100vw - 2 * var(--gutter)));
+    max-height: calc(100vh - 2 * var(--gutter));
+    overflow-y: auto;
+    margin: 0;
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--sp-4);
-    padding: var(--sp-4) var(--sp-5);
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sp-3);
+    padding: var(--sp-5);
     border: 1px solid var(--line-strong);
     border-radius: var(--r-md);
     background: var(--surface-solid);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
     box-shadow: var(--shadow-lg);
 }
 
 .consent[hidden] { display: none; }
 
+.consent__title {
+    margin: 0;
+    font-size: var(--t-base);
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+}
+
 .consent__text {
-    flex: 1 1 15rem;
     margin: 0;
     font-size: var(--t-sm);
     line-height: 1.6;
@@ -2197,8 +2218,9 @@ main > .min-h-screen { min-height: calc(100svh - var(--nav-h)); }
 
 .consent__actions {
     display: flex;
+    justify-content: flex-end;
     gap: var(--sp-2);
-    margin-left: auto;
+    margin-top: var(--sp-1);
 }
 
 .consent .btn--sm {
@@ -2207,7 +2229,7 @@ main > .min-h-screen { min-height: calc(100svh - var(--nav-h)); }
 }
 
 @media (max-width: 480px) {
-    .consent { flex-direction: column; align-items: stretch; }
-    .consent__actions { margin-left: 0; }
-    .consent__actions .btn { flex: 1; }
+    .consent { padding: var(--sp-4); }
+    .consent__actions { flex-direction: column-reverse; }
+    .consent__actions .btn { width: 100%; }
 }
