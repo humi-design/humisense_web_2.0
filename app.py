@@ -1075,31 +1075,41 @@ def add_seo_headers(response):
     # remove whole classes of injection: object embedding, foreign framing,
     # off-site form targets, base-tag hijacking.
     #
-    # script-src and style-src stay in report-only for now. The templates carry
-    # 17 inline <script> blocks, 43 inline on* handlers and 118 style
-    # attributes, so enforcing them today would break navigation, the Humi
-    # widget and the hero animations. The report-only policy is the exact
-    # policy to enforce once those move to external files.
+    # script-src and style-src allow 'unsafe-inline' because the templates
+    # carry inline <script> blocks, on* handlers and style attributes. Without
+    # it, default-src 'self' is the fallback for script-src and the browser
+    # blocks every inline script: navigation, the Humi widget and the hero
+    # animations all stop. Enforcing a policy the site does not satisfy is
+    # worse than not enforcing one, because the failure is silent.
+    #
+    # The report-only header below is the target policy: identical, minus
+    # 'unsafe-inline'. Browsers send violations to the report endpoint, which
+    # is what makes the migration to external files measurable.
     _csp_enforced = (
         "default-src 'self'; "
         "base-uri 'self'; "
         "object-src 'none'; "
         "frame-ancestors 'self'; "
         "form-action 'self'; "
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval' "
+        "https://www.googletagmanager.com https://cdn.tailwindcss.com "
+        "https://cdnjs.cloudflare.com; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com "
+        "https://cdnjs.cloudflare.com https://cdn.tailwindcss.com; "
         "img-src 'self' data: https:; "
         "font-src 'self' https://fonts.gstatic.com data:; "
         "connect-src 'self' https://www.google-analytics.com "
-        "https://region1.google-analytics.com; "
+        "https://region1.google-analytics.com "
+        "https://www.googletagmanager.com; "
         "frame-src 'self' https://www.googletagmanager.com; "
         "manifest-src 'self'; "
         "upgrade-insecure-requests"
     )
     _csp_report_only = (
-        "script-src 'self' 'unsafe-inline' 'unsafe-eval' "
-        "https://www.googletagmanager.com https://cdn.tailwindcss.com "
-        "https://cdnjs.cloudflare.com; "
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com "
-        "https://cdnjs.cloudflare.com"
+        "script-src 'self' https://www.googletagmanager.com "
+        "https://cdn.tailwindcss.com https://cdnjs.cloudflare.com; "
+        "style-src 'self' https://fonts.googleapis.com https://cdnjs.cloudflare.com "
+        "https://cdn.tailwindcss.com"
     )
     response.headers.setdefault('Content-Security-Policy', _csp_enforced)
     response.headers.setdefault(
