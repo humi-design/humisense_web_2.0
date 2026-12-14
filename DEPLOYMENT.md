@@ -92,19 +92,42 @@ DATABASE_URL=mysql+pymysql://humijxhw_humisense:THE_PASSWORD@localhost/humijxhw_
 `localhost`, not `127.0.0.1`. cPanel grants access to `user@localhost`; a TCP
 connection to `127.0.0.1` is a different grant and is refused with 1045.
 
-## 4. Write `.env`
+## 4. Provide the configuration
 
-Put it **above** the web root when the host allows it:
+Two ways, pick one. Do not use both for the same variable — see the precedence
+rule below.
+
+### Option A: cPanel environment variables (simpler, recommended)
+
+**Setup Python App → Environment variables.** Add each `KEY=VALUE`. Nothing
+lives on disk, so there is no file that a misconfigured handler can serve.
+
+Verified: the app boots and serves 200 with **no `.env` file at all** when the
+variables are supplied this way.
+
+Downside: cPanel shows the value in plain text to anyone with panel access, and
+changing several values means editing them one at a time.
+
+### Option B: a `.env` file outside the web root
+
+Put it above `public_html` and tell the app where it is:
 
 ```bash
-nano /home/USER/humisense_env        # outside public_html
-chmod 600 /home/USER/humisense_env
+mkdir -p /home/USER/humisense-secrets
+nano /home/USER/humisense-secrets/.env
+chmod 600 /home/USER/humisense-secrets/.env
 ```
 
-Then set `HUMISENSE_ENV_FILE=/home/USER/humisense_env` in the cPanel Python
-app environment variables, or at the top of `passenger_wsgi.py`.
+Then set one variable in the cPanel panel:
 
-If the file must live in the application root, add this to `.htaccess`:
+```
+HUMISENSE_ENV_FILE=/home/USER/humisense-secrets/.env
+```
+
+Both `passenger_wsgi.py` and `app.py` read that path, so the file is loaded
+once and honoured everywhere.
+
+If the host forces the file into the application root, deny it in `.htaccess`:
 
 ```apache
 <FilesMatch "^\.env">
@@ -112,15 +135,16 @@ If the file must live in the application root, add this to `.htaccess`:
 </FilesMatch>
 ```
 
-Minimum contents:
+### Minimum file contents
 
 ```ini
 FLASK_ENV=production
-SECRET_KEY=<output of: python -c "import secrets; print(secrets.token_hex(32))">
+SECRET_KEY=<python -c "import secrets; print(secrets.token_hex(32))">
 DATABASE_URL=mysql+pymysql://USER:PASSWORD@localhost/DBNAME
 
 ADMIN_USERNAME=owner
-ADMIN_PASSWORD=<12+ characters, not a dictionary word>
+ADMIN_PASSWORD=<12+ characters>
+ADMIN_EMAIL=<your email>
 
 MAIL_SERVER=humisense.com
 MAIL_PORT=465
@@ -131,8 +155,36 @@ MAIL_PASSWORD=<mailbox password>
 LLM_API_KEY=<key>
 ```
 
-Generate `SECRET_KEY` fresh for production. Do not copy the development one:
-it signs sessions, so anyone holding it can forge an admin cookie.
+No spaces around `=`. Do not quote values unless the value itself contains
+spaces, and then use double quotes. A trailing space after a value is included
+in the value, which produces a `1045 Access denied` that looks like a wrong
+password.
+
+Generate `SECRET_KEY` fresh for production. It signs session cookies, so
+anyone holding the development value can forge an admin session.
+
+### Precedence: cPanel variables beat the file
+
+`load_dotenv` never overwrites a variable that already exists in the
+environment. Tested: with `SECRET_KEY` in both places, the cPanel value wins and
+the file's value is ignored.
+
+This matters because it lets a stale panel value silently override a correct
+`.env`. If a change you made to the file has no effect, check the panel first.
+
+### A wrong `HUMISENSE_ENV_FILE` path does not stop the site
+
+Tested: `load_dotenv` returns `False` for a missing file and raises nothing. The
+app boots, returns 200, and looks healthy — while mail and the chatbot are dead,
+because their variables were never loaded.
+
+The one thing that does stop it is a missing `SECRET_KEY`, since production
+refuses to start without one. So if `SECRET_KEY` is in the cPanel panel but
+`MAIL_PASSWORD` is in a file whose path is wrong, you get a working website with
+silently broken email.
+
+`preflight.py` treats a wrong explicit path as a blocking failure for exactly
+this reason.
 
 ## 5. Create the schema
 

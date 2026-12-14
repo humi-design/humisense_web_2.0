@@ -63,15 +63,30 @@ def check_imports():
 
 
 def check_env_file():
-    path = os.environ.get('HUMISENSE_ENV_FILE') or os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), '.env')
-    if not os.path.exists(path):
-        record(BAD, 'env file', '%s does not exist' % path)
-        return None
-    record(OK, 'env file', path)
+    """Resolve configuration the way the app does, then report what is missing.
 
-    from dotenv import load_dotenv
-    load_dotenv(path)
+    A .env file is optional: cPanel's environment variable panel is a valid
+    source on its own. What must not pass is a HUMISENSE_ENV_FILE that points
+    at nothing, because load_dotenv returns False without raising and the site
+    still boots - mail and the chatbot then fail silently at request time.
+    """
+    explicit = os.environ.get('HUMISENSE_ENV_FILE')
+    default = os.path.join(os.path.dirname(os.path.abspath(__file__)), '.env')
+    path = explicit or default
+
+    if os.path.exists(path):
+        from dotenv import load_dotenv
+        load_dotenv(path)
+        record(OK, 'env file', path)
+    elif explicit:
+        record(BAD, 'env file',
+               'HUMISENSE_ENV_FILE points at %s, which does not exist. The app '
+               'would still boot, then fail on mail and chatbot at request '
+               'time. Fix the path or unset it.' % explicit)
+    else:
+        record(WARN, 'env file',
+               'no .env at %s. Fine if every variable is set in the cPanel '
+               'panel; otherwise create the file.' % default)
 
     key = os.environ.get('SECRET_KEY', '')
     if len(key) < 32:
