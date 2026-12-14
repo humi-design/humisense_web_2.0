@@ -8,57 +8,12 @@
     <meta name="theme-color" content="#fbfaf8">
     <meta name="color-scheme" content="light dark">
 
-    <!-- Theme applied before paint to avoid a flash of the wrong mode -->
-    <script>
-        (function () {
-            var root = document.documentElement;
-            root.classList.add('js');
-            try {
-                /* Light is the default on a first visit. Dark is applied only
-                   when the visitor has chosen it and that choice was saved.
-                   The operating-system preference is deliberately not
-                   consulted: this site designs its own light identity and
-                   should not silently override it. */
-                var saved = localStorage.getItem('humi-theme');
-                var dark = saved === 'dark';
-                if (dark) {
-                    root.classList.add('dark');
-                    root.style.colorScheme = 'dark';
-                } else {
-                    root.style.colorScheme = 'light';
-                }
-            } catch (e) {}
-        })();
-    </script>
-
-    <!-- Google Consent Mode defaults: analytics denied until the visitor chooses -->
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag() { dataLayer.push(arguments); }
-        (function () {
-            var stored = null;
-            try { stored = localStorage.getItem('humi-consent'); } catch (e) {}
-            var granted = stored === 'granted';
-            gtag('consent', 'default', {
-                ad_storage: 'denied',
-                ad_user_data: 'denied',
-                ad_personalization: 'denied',
-                analytics_storage: granted ? 'granted' : 'denied',
-                functionality_storage: 'granted',
-                security_storage: 'granted'
-            });
-            gtag('set', 'ads_data_redaction', true);
-            gtag('set', 'url_passthrough', true);
-        })();
-    </script>
-
-    <!-- Google Tag Manager -->
-    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-    })(window,document,'script','dataLayer','GTM-WJKSCNR3');</script>
-    <!-- End Google Tag Manager -->
+    <!-- Theme, Consent Mode defaults and Google Tag Manager.
+         External, and deliberately not deferred: a blocking script in <head>
+         runs before first paint, so the theme is applied without a flash of
+         the wrong mode. Kept out of the document so it also survives a CSP
+         that forbids inline script. -->
+    <script src="{{ url_for('static', filename='js/boot.js') }}"></script>
 
     <title>{% block title %}{{ seo.title if seo is defined else 'Humisense | AI Automation & Intelligent Business Solutions' }}{% endblock %}</title>
     <meta name="description" content="{% if seo is defined %}{{ seo.description }}{% else %}Humisense is a global AI automation company delivering AI workflow automation, custom AI agents, document processing and RFQ automation for businesses worldwide.{% endif %}">
@@ -92,10 +47,9 @@
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo-120.png') }}">
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/logo-120.png') }}">
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Fonts: self-hosted, so typography does not depend on a third-party
+         stylesheet that a strict Content-Security-Policy would block. -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/fonts.css') }}">
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/humi.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/legacy.css') }}">
@@ -185,10 +139,6 @@
     {% include 'components/humi_widget.html' %}
     <script src="{{ url_for('static', filename='js/humi-widget.js') }}" defer></script>
     {%- endif %}
-    <script>
-        /* Read by page scripts that POST with fetch; CSRFProtect requires the
-           token on every unsafe method, not just on regular form submits. */
-        var csrfToken = document.querySelector('meta[name="csrf-token"]').content;
-    </script>
+    <script src="{{ url_for('static', filename='js/csrf.js') }}"></script>
 </body>
 </html>

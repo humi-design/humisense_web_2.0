@@ -2233,3 +2233,95 @@ main > .min-h-screen { min-height: calc(100svh - var(--nav-h)); }
     .consent__actions { flex-direction: column-reverse; }
     .consent__actions .btn { width: 100%; }
 }
+
+/* ---- Humi launcher: critical styles ----
+   These live here rather than in an inline <style> block in the widget
+   template so the launcher is still positioned correctly when a CSP forbids
+   inline style. Without them it renders as unstyled text at the end of the
+   document instead of a fixed bottom-right button. */
+    .humi {
+        position: fixed;
+        right: clamp(1rem, 2.5vw, 1.75rem);
+        bottom: clamp(1rem, 2.5vw, 1.75rem);
+        z-index: 9000;
+        font-family: var(--font-sans, system-ui, sans-serif);
+    }
+    .humi__launcher {
+        display: inline-flex;
+        align-items: center;
+        gap: .6rem;
+        padding: .7rem 1.05rem .7rem .7rem;
+        border: 1px solid rgba(13, 17, 23, .14);
+        border-radius: 999px;
+        background: #fff;
+        color: #0d1117;
+        font: inherit;
+        font-weight: 600;
+        font-size: .95rem;
+        line-height: 1.5;
+        cursor: pointer;
+        box-shadow: 0 24px 56px -16px rgba(13, 17, 23, .16);
+        transition: transform .32s cubic-bezier(.22, 1, .36, 1),
+                    box-shadow .32s cubic-bezier(.22, 1, .36, 1),
+                    border-color .32s cubic-bezier(.22, 1, .36, 1),
+                    opacity .18s cubic-bezier(.22, 1, .36, 1);
+    }
+    .humi__launcher:hover {
+        transform: translateY(-2px);
+        border-color: #e8b23a;
+        box-shadow: 0 40px 90px -24px rgba(13, 17, 23, .22);
+    }
+    .humi__launcher:focus-visible {
+        outline: 2px solid #2f5cff;
+        outline-offset: 3px;
+    }
+    .humi__mark {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 2.15rem;
+        height: 2.15rem;
+        border-radius: 999px;
+        background: linear-gradient(140deg, #e8b23a, #e8722e 48%, #d63a7e);
+        color: #fff;
+        font-weight: 700;
+        font-size: .95rem;
+        flex: none;
+    }
+    .humi__launcher-text {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        line-height: 1.15;
+        text-align: left;
+    }
+    .humi__launcher-name { font-weight: 700; font-size: .92rem; }
+    .humi__launcher-role {
+        font-size: .62rem;
+        font-weight: 500;
+        letter-spacing: .09em;
+        text-transform: uppercase;
+        color: #656e7b;
+    }
+    .humi[data-open='true'] .humi__launcher {
+        opacity: 0;
+        transform: translateY(8px) scale(.96);
+        pointer-events: none;
+    }
+    .humi__panel { display: none; }
+    .humi[data-open='true'] .humi__panel { display: flex; }
+    @media (max-width: 480px) {
+        .humi { right: .75rem; bottom: .75rem; left: .75rem; }
+        .humi__launcher { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .humi__launcher { transition-duration: 1ms; }
+    }
+
+/* ---- Ambient glow positions ----
+   Declared here instead of inline so the glows survive a CSP that forbids
+   inline style; .ambient has no fallback width or position of its own. */
+.ambient--home   { width: 32vw; height: 32vw; top: -40%; right: -8%; }
+.ambient--hero-1 { width: 44vw; height: 44vw; top: -8%; left: -6%; }
+.ambient--hero-2 { width: 38vw; height: 38vw; top: 2%; right: -4%; }
+.ambient--hero-3 { width: 40vw; height: 26vw; bottom: -6%; left: 32%; }

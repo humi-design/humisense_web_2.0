@@ -1557,3 +1557,9 @@
         animation: none;
     }
 }
+
+/* Bar widths moved out of inline style so they survive a CSP that forbids
+   inline style; the fallback in var(--w, 50%) would flatten them to equal. */
+.rga-bar--78 { --w: 78%; }
+.rga-bar--64 { --w: 64%; }
+.rga-bar--71 { --w: 71%; }

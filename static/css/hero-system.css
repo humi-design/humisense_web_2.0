@@ -1413,3 +1413,24 @@ html:not(.js) .page-hero__fade { opacity: 1; transform: none; }
     text-transform: uppercase;
     color: var(--hero-mute);
 }
+
+/* ---- Hero reveal delays ----
+   Stagger values moved out of inline style attributes so the reveals
+   keep their timing under a CSP that forbids inline style. */
+.d-0 { --d: 0ms; }
+.d-200 { --d: 200ms; }
+.d-280 { --d: 280ms; }
+.d-300 { --d: 300ms; }
+.d-320 { --d: 320ms; }
+.d-360 { --d: 360ms; }
+.d-400 { --d: 400ms; }
+.d-440 { --d: 440ms; }
+.d-460 { --d: 460ms; }
+.d-500 { --d: 500ms; }
+.d-520 { --d: 520ms; }
+.d-540 { --d: 540ms; }
+.d-560 { --d: 560ms; }
+.d-600 { --d: 600ms; }
+.d-620 { --d: 620ms; }
+.d-680 { --d: 680ms; }
+.d-760 { --d: 760ms; }
