@@ -3,6 +3,21 @@ import secrets
 from datetime import timedelta
 
 
+def _database_uri():
+    """Normalise the database URL to a driver SQLAlchemy can load.
+
+    cPanel hands out URLs like mysql://user:pass@localhost/db. SQLAlchemy reads
+    the bare mysql:// scheme as MySQLdb, a C extension that is not installable
+    on shared hosting without a compiler, which is why production failed with
+    "No module named 'MySQLdb'" on every request. PyMySQL is pure Python, so
+    point the URL at it. mysqlclient:// is left alone in case a host provides it.
+    """
+    url = os.environ.get('DATABASE_URL', 'sqlite:///humisense.db')
+    if url.startswith('mysql://'):
+        url = 'mysql+pymysql://' + url[len('mysql://'):]
+    return url
+
+
 def _env_secret_key():
     """The session signing key, or None when it has not been configured.
 
@@ -17,15 +32,20 @@ class Config:
     """Base configuration."""
     SECRET_KEY = _env_secret_key()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL', 'sqlite:///humisense.db')
+    SQLALCHEMY_DATABASE_URI = _database_uri()
     
-    # SQLAlchemy engine options - fixes MySQL "server has gone away" error
+    # MySQL closes idle connections after wait_timeout, and shared cPanel MySQL
+    # sets it low. pool_pre_ping discards dead connections before they are
+    # handed out; pool_recycle retires them before MySQL would. Without both,
+    # the first request after a quiet period fails with "MySQL server has gone
+    # away" (error 2006). Pool sizing stays small because shared hosting caps
+    # concurrent connections per account.
     SQLALCHEMY_ENGINE_OPTIONS = {
-        'pool_pre_ping': True,      # Verify connections before using
-        'pool_recycle': 2800,       # Recycle connections after 2800 seconds (less than MySQL timeout)
-        'pool_timeout': 30,         # Wait up to 30 seconds for a connection
-        'pool_size': 10,            # Number of connections to maintain
-        'max_overflow': 20,         # Allow up to 20 overflow connections
+        'pool_pre_ping': True,
+        'pool_recycle': 2800,
+        'pool_timeout': 30,
+        'pool_size': 5,
+        'max_overflow': 10,
     }
     
     # Session configuration
